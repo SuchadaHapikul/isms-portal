@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISMS Enterprise Portal — ระบบบริหารจัดการความมั่นคงปลอดภัยสารสนเทศ (ISO/IEC 27001)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0B192C',
+              800: '#10243E',
+              700: '#183458',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+    .tab-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Document print/preview styling */
+    .doc-paper {
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-navy-900 text-slate-200 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+            <i class="fa-solid fa-shield-halved text-xl"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-white text-base tracking-tight leading-tight">ISMS GOV-SEC</h1>
+            <p class="text-xs text-sky-300 font-medium">ISO/IEC 27001:2022 Portal</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-2">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Current Role Card in Sidebar -->
+      <div class="p-4 mx-3 mt-4 rounded-xl bg-navy-800/90 border border-slate-700/70">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">สิทธิ์การใช้งานปัจจุบัน</span>
+          <span id="sidebarRolePulse" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <div id="sidebarRoleTitle" class="text-sm font-semibold text-white">เจ้าหน้าที่ปฏิบัติการ (Officer)</div>
+        <div id="sidebarRoleDept" class="text-xs text-slate-300 mt-0.5">กองความมั่นคงปลอดภัยไซเบอร์</div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-sky-600 text-white shadow-md shadow-sky-900/40">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <span>ภาพรวมระบบ ISMS</span>
+          </span>
+        </button>
+
+        <button onclick="navigate('reports')" data-nav="reports" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition-all">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-file-signature w-5 text-center"></i>
+            <span>รายงาน & คิวอนุมัติ</span>
+          </span>
+          <span id="navQueueBadge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500 text-slate-950">0</span>
+        </button>
+
+        <button onclick="navigate('risks')" data-nav="risks" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition-all">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>
+            <span>การจัดการความเสี่ยง</span>
+          </span>
+          <span id="navRiskBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">0</span>
+        </button>
+
+        <button onclick="navigate('assets')" data-nav="assets" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition-all">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-server w-5 text-center"></i>
+            <span>ทะเบียนทรัพย์สิน</span>
+          </span>
+        </button>
+
+        <button onclick="navigate('documents')" data-nav="documents" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition-all">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-folder-open w-5 text-center"></i>
+            <span>เอกสาร / ข้อสั่งการ</span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer / Compliance Info -->
+      <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
+        <div class="flex items-center justify-between">
+          <span>รอบการตรวจประเมิน:</span>
+          <span class="text-slate-200 font-medium">ปีงบประมาณ 2569</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>สถานะการจัดเก็บข้อมูล:</span>
+          <span class="text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-database"></i> LocalStorage</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- TOP NAVBAR -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Left: Mobile Toggle & Page Title -->
+          <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900">ภาพรวมระบบ ISMS (Executive Dashboard)</h2>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
+                  ISO/IEC 27001
+                </span>
+              </div>
+              <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block">ติดตามความพร้อม การจัดการความเสี่ยง และลำดับขั้นการอนุมัติเอกสาร</p>
+            </div>
+          </div>
+
+          <!-- Right: Role Switcher & Reset Button -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Role Switcher Pill Box -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-inner">
+              <span class="text-xs font-semibold text-slate-500 px-2 hidden md:inline">
+                <i class="fa-solid fa-user-shield mr-1 text-sky-600"></i>บทบาท:
+              </span>
+              <div class="flex gap-1" id="roleSwitcherButtons">
+                <button onclick="switchRole('officer')" data-role="officer" class="role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-pen"></i>
+                  <span>เจ้าหน้าที่</span>
+                </button>
+                <button onclick="switchRole('div_head')" data-role="div_head" class="role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-check"></i>
+                  <span>หัวหน้ากอง</span>
+                </button>
+                <button onclick="switchRole('director')" data-role="director" class="role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-tie"></i>
+                  <span>ผู้อำนวยการ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Reset Demo Data Button -->
+            <button onclick="openResetModal()" title="รีเซ็ตข้อมูลตัวอย่างกลับสู่ค่าเริ่มต้น" class="px-3 py-2 rounded-xl text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span class="hidden sm:inline">Reset Demo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Role Banner Strip -->
+        <div id="roleContextBanner" class="mt-2.5 px-3.5 py-2 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 border">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </header>
+
+      <!-- PAGE VIEWS CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+
+        <!-- ========================================================= -->
+        <!-- PAGE 1: EXECUTIVE DASHBOARD                               -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="page-view tab-fade-in space-y-6">
+          <!-- KPI Cards Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- KPI 1 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">ความพร้อม ISO/IEC 27001</p>
+                  <div class="flex items-baseline gap-2 mt-2">
+                    <h3 id="kpiReadiness" class="text-3xl font-bold text-slate-900">84.5%</h3>
+                    <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+4.2%</span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+              </div>
+              <div class="mt-4 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div id="kpiReadinessBar" class="bg-gradient-to-r from-sky-500 to-teal-500 h-2 rounded-full transition-all duration-500" style="width: 84.5%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Annex A Controls ผ่านเกณฑ์ 79 / 93 รายการ</p>
+            </div>
+
+            <!-- KPI 2 -->
+            <div onclick="navigate('risks')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all group">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">ความเสี่ยงระดับสูง (High/Critical)</p>
+                  <div class="flex items-baseline gap-2 mt-2">
+                    <h3 id="kpiHighRisks" class="text-3xl font-bold text-rose-600">0</h3>
+                    <span id="kpiTotalRisksSub" class="text-xs text-slate-500">จากทั้งหมด 0 รายการ</span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg group-hover:scale-105 transition-transform">
+                  <i class="fa-solid fa-radiation"></i>
+                </div>
+              </div>
+              <p class="text-xs text-rose-600 font-medium mt-4 flex items-center gap-1">
+                <span>ต้องดำเนินการลดความเสี่ยงเร่งด่วน</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </p>
+            </div>
+
+            <!-- KPI 3 -->
+            <div onclick="navigate('assets')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all group">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">ทรัพย์สินสารสนเทศทั้งหมด</p>
+                  <div class="flex items-baseline gap-2 mt-2">
+                    <h3 id="kpiTotalAssets" class="text-3xl font-bold text-slate-900">0</h3>
+                    <span id="kpiCriticalAssets" class="text-xs font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">0 Critical</span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg group-hover:scale-105 transition-transform">
+                  <i class="fa-solid fa-server"></i>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mt-4">ครอบคลุม 4 กองปฏิบัติการหลัก (Annex A.5.9)</p>
+            </div>
+
+            <!-- KPI 4 -->
+            <div onclick="navigate('reports')" class="cursor-pointer bg-gradient-to-br from-navy-900 to-navy-700 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all group">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p id="kpiQueueLabel" class="text-xs font-semibold text-sky-300 uppercase tracking-wide">งานในคิวของบทบาทปัจจุบัน</p>
+                  <div class="flex items-baseline gap-2 mt-2">
+                    <h3 id="kpiMyQueue" class="text-3xl font-bold text-white">0</h3>
+                    <span class="text-xs text-slate-300">รายการที่ต้องดำเนินการ</span>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center text-lg group-hover:scale-105 transition-transform">
+                  <i class="fa-solid fa-inbox"></i>
+                </div>
+              </div>
+              <p class="text-xs text-sky-200 mt-4 flex items-center gap-1">
+                <span>คลิกเพื่อเข้าสู่คิวตรวจสอบและอนุมัติ</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Risk Distribution Donut Chart -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-base">สัดส่วนระดับความเสี่ยง (Risk Profile)</h3>
+                  <p class="text-xs text-slate-500">จำแนกตามเกณฑ์คะแนน Likelihood × Impact</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">Clause 6.1.2</span>
+              </div>
+              <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
+                <canvas id="riskDonutChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Reports by Division Stacked Bar Chart -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-base">สถานะรายงานและเอกสารแยกตามกอง</h3>
+                  <p class="text-xs text-slate-500">ติดตามความคืบหน้าการส่งรายงานและลำดับขั้นการอนุมัติ</p>
+                </div>
+                <button onclick="navigate('reports')" class="text-xs font-semibold text-sky-600 hover:text-sky-700">ดูคิวทั้งหมด &rarr;</button>
+              </div>
+              <div class="relative flex-1 min-h-[250px]">
+                <canvas id="divisionBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- PDCA Cycle & Recent Activity Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- PDCA Summary Table -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-base">วงจรการบริหารจัดการ PDCA (ISO/IEC 27001 Clauses 4–10)</h3>
+                  <p class="text-xs text-slate-500">สรุปสถานะการดำเนินงานตามข้อกำหนดมาตรฐานสากล</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50/80">
+                      <th class="py-3 px-3 rounded-tl-lg">ระยะ PDCA</th>
+                      <th class="py-3 px-3">ข้อกำหนด (Clauses)</th>
+                      <th class="py-3 px-3">ความคืบหน้า</th>
+                      <th class="py-3 px-3 rounded-tr-lg">สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-sm">
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-3 font-bold text-sky-700"><span class="inline-block w-6 h-6 rounded-md bg-sky-100 text-center leading-6 mr-1.5">P</span>Plan</td>
+                      <td class="py-3 px-3 text-slate-700">บริบทองค์กร, ความเป็นผู้นำ, การประเมินความเสี่ยง (Cl. 4–6)</td>
+                      <td class="py-3 px-3 w-36">
+                        <div class="flex items-center gap-2">
+                          <div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-sky-600 h-2 rounded-full" style="width: 92%"></div></div>
+                          <span class="text-xs font-semibold text-slate-600">92%</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">เสร็จสมบูรณ์</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-3 font-bold text-teal-700"><span class="inline-block w-6 h-6 rounded-md bg-teal-100 text-center leading-6 mr-1.5">D</span>Do</td>
+                      <td class="py-3 px-3 text-slate-700">การสนับสนุน, การปฏิบัติการและควบคุมตาม Annex A (Cl. 7–8)</td>
+                      <td class="py-3 px-3">
+                        <div class="flex items-center gap-2">
+                          <div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-teal-600 h-2 rounded-full" style="width: 85%"></div></div>
+                          <span class="text-xs font-semibold text-slate-600">85%</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">กำลังดำเนินการ</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-3 font-bold text-amber-700"><span class="inline-block w-6 h-6 rounded-md bg-amber-100 text-center leading-6 mr-1.5">C</span>Check</td>
+                      <td class="py-3 px-3 text-slate-700">การตรวจติดตามภายใน (Internal Audit) และทบทวนฝ่ายบริหาร (Cl. 9)</td>
+                      <td class="py-3 px-3">
+                        <div class="flex items-center gap-2">
+                          <div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-amber-500 h-2 rounded-full" style="width: 78%"></div></div>
+                          <span class="text-xs font-semibold text-slate-600">78%</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">รออนุมัติรายงาน</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-3 font-bold text-indigo-700"><span class="inline-block w-6 h-6 rounded-md bg-indigo-100 text-center leading-6 mr-1.5">A</span>Act</td>
+                      <td class="py-3 px-3 text-slate-700">การแก้ไขสิ่งที่ไม่เป็นไปตามข้อกำหนด (CAR) และปรับปรุงต่อเนื่อง (Cl. 10)</td>
+                      <td class="py-3 px-3">
+                        <div class="flex items-center gap-2">
+                          <div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-indigo-600 h-2 rounded-full" style="width: 80%"></div></div>
+                          <span class="text-xs font-semibold text-slate-600">80%</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">ติดตามผล</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Recent Notifications & Audit Feed -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-base">ความเคลื่อนไหวล่าสุด (Audit Activity)</h3>
+                  <p class="text-xs text-slate-500">ประวัติการส่งรายงาน การอนุมัติ และการส่งกลับแก้ไข</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              </div>
+              <div id="dashboardActivityFeed" class="space-y-3 overflow-y-auto max-h-[260px] pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 2: REPORTS & HIERARCHICAL APPROVAL QUEUE             -->
+        <!-- ========================================================= -->
+        <section id="view-reports" class="page-view hidden tab-fade-in space-y-5">
+          <!-- Action & Filter Header -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">ระบบฟอร์มรายงาน & คิวอนุมัติตามลำดับขั้น</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  ลำดับขั้น: <span class="font-semibold text-slate-700">1. เจ้าหน้าที่ (จัดทำ/ส่ง)</span> &rarr; 
+                  <span class="font-semibold text-amber-700">2. หัวหน้ากอง (กลั่นกรอง/อนุมัติขั้นต้น)</span> &rarr; 
+                  <span class="font-semibold text-emerald-700">3. ผู้อำนวยการ (อนุมัติขั้นสุดท้าย)</span>
+                </p>
+              </div>
+              <div id="reportCreateBtnContainer">
+                <!-- Button injected based on role -->
+              </div>
+            </div>
+
+            <!-- Division Queue Filter Tabs -->
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-building-shield text-sky-600"></i>
+                <span>คิวรายงานแยกตามกอง (Division Queue Filter):</span>
+              </div>
+              <div id="divisionFilterTabs" class="flex flex-wrap gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Status & Search Filter Row -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="reportSearchInput" oninput="renderReports()" placeholder="ค้นหารหัสเอกสาร, ชื่อรายงาน, หรือผู้จัดทำ..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <select id="reportStatusFilter" onchange="renderReports()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="ALL">สถานะทั้งหมด (All Statuses)</option>
+                <option value="MY_ACTION">เฉพาะรายการที่รอฉันดำเนินการ (My Action Queue)</option>
+                <option value="Pending Division Head">รอหัวหน้ากองอนุมัติ (Pending Division Head)</option>
+                <option value="Pending Director">รอผู้อำนวยการอนุมัติ (Pending Director)</option>
+                <option value="Returned">ถูกส่งกลับแก้ไข (Returned for Revision)</option>
+                <option value="Draft">ฉบับร่าง (Draft)</option>
+                <option value="Approved">อนุมัติเสร็จสมบูรณ์ (Approved)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Reports List Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                    <th class="py-3.5 px-4">รหัส / ประเภทฟอร์ม</th>
+                    <th class="py-3.5 px-4">ชื่อรายงาน & กองสังกัด</th>
+                    <th class="py-3.5 px-4">ผู้จัดทำ / วันที่อัปเดต</th>
+                    <th class="py-3.5 px-4">สถานะการอนุมัติ</th>
+                    <th class="py-3.5 px-4 text-right">การดำเนินการตามสิทธิ์</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 3: RISK MANAGEMENT (ISO 27001 Clause 6.1.2 / 8.2)    -->
+        <!-- ========================================================= -->
+        <section id="view-risks" class="page-view hidden tab-fade-in space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Interactive 5x5 Risk Matrix -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">เมทริกซ์ความเสี่ยง 5×5 (Risk Matrix)</h3>
+                  <p class="text-xs text-slate-500">คลิกที่ช่องเพื่อกรองรายการความเสี่ยงตามระดับคะแนน</p>
+                </div>
+                <button id="clearMatrixFilterBtn" onclick="clearMatrixFilter()" class="hidden text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+                  แสดงทั้งหมด
+                </button>
+              </div>
+
+              <!-- Matrix Grid -->
+              <div class="mt-4 select-none">
+                <div class="flex items-center">
+                  <div class="w-6 -rotate-90 text-[11px] font-bold text-slate-500 whitespace-nowrap text-center">โอกาสเกิด (L)</div>
+                  <div class="flex-1">
+                    <div id="riskMatrixGrid" class="grid grid-cols-5 gap-1.5">
+                      <!-- 25 cells populated dynamically -->
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 mt-1.5 text-center text-[11px] font-semibold text-slate-500">
+                      <div>1 (น้อยมาก)</div>
+                      <div>2 (น้อย)</div>
+                      <div>3 (ปานกลาง)</div>
+                      <div>4 (สูง)</div>
+                      <div>5 (รุนแรง)</div>
+                    </div>
+                    <div class="text-center text-[11px] font-bold text-slate-500 mt-1">ระดับผลกระทบ (Impact)</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Matrix Legend -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>ต่ำ (1–4)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span>ปานกลาง (5–9)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500"></span>สูง (10–15)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600"></span>วิกฤต (16–25)</span>
+              </div>
+            </div>
+
+            <!-- Right: Risk Summary & Controls -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-lg">ทะเบียนประเมินและจัดการความเสี่ยง (Risk Register)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">ตามมาตรฐาน ISO/IEC 27001 ข้อกำหนด 6.1.2 และ 8.2 (Information Security Risk Assessment)</p>
+                  </div>
+                  <button onclick="openRiskModal()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>เพิ่มรายการความเสี่ยง</span>
+                  </button>
+                </div>
+
+                <!-- Risk Stats Mini Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5" id="riskLevelCounters">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="mt-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <i class="fa-solid fa-circle-info text-sky-600 mr-1.5"></i>
+                  <span>คุณสามารถส่ง <strong>แผนจัดการความเสี่ยง (Risk Treatment Plan)</strong> เข้าสู่ระบบอนุมัติ 3 ลำดับขั้นได้โดยตรงจากตารางด้านล่าง</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Risk Register Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800 text-sm">รายการความเสี่ยงทั้งหมด</span>
+                <span id="activeMatrixFilterTag" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800"></span>
+              </div>
+              <select id="riskDivisionFilter" onchange="renderRisks()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700">
+                <option value="ALL">ทุกกองรับผิดชอบ</option>
+                <option value="กองความมั่นคงปลอดภัยไซเบอร์">กองความมั่นคงปลอดภัยไซเบอร์</option>
+                <option value="กองโครงสร้างพื้นฐานและเครือข่าย">กองโครงสร้างพื้นฐานและเครือข่าย</option>
+                <option value="กองพัฒนาระบบสารสนเทศ">กองพัฒนาระบบสารสนเทศ</option>
+                <option value="กองบริหารและกำกับดูแล">กองบริหารและกำกับดูแล</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                    <th class="py-3.5 px-4">รหัส</th>
+                    <th class="py-3.5 px-4">ความเสี่ยง / ภัยคุกคามและช่องโหว่</th>
+                    <th class="py-3.5 px-4">ทรัพย์สิน / กองรับผิดชอบ</th>
+                    <th class="py-3.5 px-4 text-center">L × I</th>
+                    <th class="py-3.5 px-4">ระดับความเสี่ยง</th>
+                    <th class="py-3.5 px-4">แผนจัดการ (Treatment)</th>
+                    <th class="py-3.5 px-4 text-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="risksTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 4: ASSET REGISTER (Annex A.5.9)                      -->
+        <!-- ========================================================= -->
+        <section id="view-assets" class="page-view hidden tab-fade-in space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">ทะเบียนทรัพย์สินสารสนเทศ (Information Asset Register)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">จัดหมวดหมู่และประเมินระดับชั้นความลับ CIA Triad ตามมาตรฐาน ISO/IEC 27001 Annex A.5.9</p>
+              </div>
+              <button onclick="openAssetModal()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm flex items-center gap-2 self-start sm:self-auto">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มทรัพย์สินใหม่</span>
+              </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="assetSearchInput" oninput="renderAssets()" placeholder="ค้นหารหัสหรือชื่อทรัพย์สิน..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <select id="assetCategoryFilter" onchange="renderAssets()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700">
+                <option value="ALL">ประเภททรัพย์สินทั้งหมด</option>
+                <option value="Hardware">Hardware (ฮาร์ดแวร์/แม่ข่าย)</option>
+                <option value="Software">Software (ซอฟต์แวร์/ระบบงาน)</option>
+                <option value="Data/Information">Data/Information (ข้อมูล/ฐานข้อมูล)</option>
+                <option value="People">People (บุคลากร/ผู้ดูแลระบบ)</option>
+                <option value="Facilities">Facilities (อาคารสถานที่/ศูนย์ข้อมูล)</option>
+              </select>
+              <select id="assetDivisionFilter" onchange="renderAssets()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700">
+                <option value="ALL">ทุกกองผู้รับผิดชอบ (Owner)</option>
+                <option value="กองความมั่นคงปลอดภัยไซเบอร์">กองความมั่นคงปลอดภัยไซเบอร์</option>
+                <option value="กองโครงสร้างพื้นฐานและเครือข่าย">กองโครงสร้างพื้นฐานและเครือข่าย</option>
+                <option value="กองพัฒนาระบบสารสนเทศ">กองพัฒนาระบบสารสนเทศ</option>
+                <option value="กองบริหารและกำกับดูแล">กองบริหารและกำกับดูแล</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Assets Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                    <th class="py-3.5 px-4">รหัสทรัพย์สิน</th>
+                    <th class="py-3.5 px-4">ชื่อทรัพย์สินสารสนเทศ</th>
+                    <th class="py-3.5 px-4">ประเภท</th>
+                    <th class="py-3.5 px-4">กองผู้รับผิดชอบ (Owner)</th>
+                    <th class="py-3.5 px-4 text-center">CIA Rating (C-I-A)</th>
+                    <th class="py-3.5 px-4">ระดับความสำคัญ</th>
+                    <th class="py-3.5 px-4 text-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="assetsTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 5: DOCUMENT CONTROL, DIRECTIVES & FILE REPOSITORY    -->
+        <!-- ========================================================= -->
+        <section id="view-documents" class="page-view hidden tab-fade-in space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">ทะเบียนเอกสารระบบ ISMS ข้อสั่งการผู้บริหาร & คลังไฟล์</h3>
+                <p class="text-xs text-slate-500 mt-0.5">จัดเก็บและเรียกดูเอกสารนโยบาย ระเบียบปฏิบัติ แบบฟอร์ม และข้อสั่งการ (รองรับการอัปโหลดและดาวน์โหลดไฟล์จริง)</p>
+              </div>
+              <button onclick="openDocModal()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold shadow-sm flex items-center gap-2 self-start md:self-auto">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="docUploadBtnText">อัปโหลดเอกสาร / ออกข้อสั่งการใหม่</span>
+              </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="docCategoryPills" class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Document Cards Grid -->
+          <div id="documentsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. CREATE / EDIT REPORT MODAL -->
+  <div id="reportFormModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="reportModalTitle" class="font-bold text-base">สร้างแบบฟอร์มรายงาน ISMS ใหม่</h3>
+          <p class="text-xs text-sky-300">บันทึกเป็นฉบับร่าง หรือส่งเข้าสู่คิวการอนุมัติตามลำดับขั้น</p>
+        </div>
+        <button onclick="closeModal('reportFormModal')" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="reportForm" onsubmit="handleSaveReport(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="repId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทแบบฟอร์ม ISO 27001 *</label>
+            <select id="repType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="รายงานการประเมินความเสี่ยง (Risk Assessment)">รายงานการประเมินความเสี่ยง (Risk Assessment)</option>
+              <option value="รายงานการตรวจติดตามภายใน (Internal Audit)">รายงานการตรวจติดตามภายใน (Internal Audit)</option>
+              <option value="รายงานอุบัติการณ์ความมั่นคงปลอดภัย (Incident Report)">รายงานอุบัติการณ์ความมั่นคงปลอดภัย (Incident Report)</option>
+              <option value="รายงานการทบทวนของฝ่ายบริหาร (Management Review)">รายงานการทบทวนของฝ่ายบริหาร (Management Review)</option>
+              <option value="แผนจัดการความเสี่ยง (Risk Treatment Plan)">แผนจัดการความเสี่ยง (Risk Treatment Plan)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กองสังกัด / หน่วยงานเจ้าของเรื่อง *</label>
+            <select id="repDivision" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="กองความมั่นคงปลอดภัยไซเบอร์">กองความมั่นคงปลอดภัยไซเบอร์</option>
+              <option value="กองโครงสร้างพื้นฐานและเครือข่าย">กองโครงสร้างพื้นฐานและเครือข่าย</option>
+              <option value="กองพัฒนาระบบสารสนเทศ">กองพัฒนาระบบสารสนเทศ</option>
+              <option value="กองบริหารและกำกับดูแล">กองบริหารและกำกับดูแล</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อรายงาน *</label>
+          <input type="text" id="repTitle" required placeholder="เช่น รายงานผลการตรวจประเมินความมั่นคงปลอดภัยระบบคลาวด์ ประจำไตรมาส 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดผลการดำเนินงาน / สรุปสาระสำคัญ *</label>
+          <textarea id="repSummary" rows="4" required placeholder="ระบุรายละเอียดขอบเขตการตรวจสอบ ข้อค้นพบ หรือมาตรการที่ดำเนินการ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หลักฐานอ้างอิง / เอกสารแนบ</label>
+            <input type="text" id="repEvidence" placeholder="เช่น ไฟล์ Log การตรวจสอบ, เอกสาร POL-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้จัดทำรายงาน</label>
+            <input type="text" id="repAuthor" value="นายธนกร วงศ์สุวรรณ (นักวิชาการคอมพิวเตอร์ปฏิบัติการ)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50">
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('reportFormModal')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">ยกเลิก</button>
+          <button type="submit" onclick="document.getElementById('repSubmitMode').value='Draft'" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold">
+            <i class="fa-regular fa-floppy-disk mr-1"></i>บันทึกฉบับร่าง (Draft)
+          </button>
+          <button type="submit" onclick="document.getElementById('repSubmitMode').value='Submit'" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-md">
+            <i class="fa-solid fa-paper-plane mr-1"></i>ส่งขออนุมัติหัวหน้ากอง
+          </button>
+          <input type="hidden" id="repSubmitMode" value="Submit">
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. REPORT DETAIL & APPROVAL TIMELINE MODAL -->
+  <div id="reportDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="detCode" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-mono font-bold border border-sky-400/30">RPT-001</span>
+          <h3 class="font-bold text-base">รายละเอียดรายงาน & ประวัติการอนุมัติ</h3>
+        </div>
+        <button onclick="closeModal('reportDetailModal')" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="reportDetailBody" class="p-6 overflow-y-auto space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+      <div id="reportDetailFooter" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <!-- Role-based approval action buttons populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. REJECT / RETURN WITH COMMENT MODAL -->
+  <div id="returnActionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-rose-600 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>ส่งกลับแก้ไข (Return for Revision)</span>
+        </h3>
+        <button onclick="closeModal('returnActionModal')" class="text-rose-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="confirmReturnAction(event)" class="p-6 space-y-4">
+        <input type="hidden" id="returnTargetReportId">
+        <p class="text-xs text-slate-600">กรุณาระบุเหตุผลหรือข้อเสนอแนะในการปรับปรุงแก้ไข เพื่อให้เจ้าหน้าที่ผู้จัดทำนำไปดำเนินการแก้ไขและส่งกลับเข้ามาใหม่:</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ความเห็น / หมายเหตุการส่งกลับ *</label>
+          <textarea id="returnCommentInput" rows="3" required placeholder="เช่น กรุณาแนบหลักฐานผลการสแกนช่องโหว่เพิ่มเติม และระบุผู้รับผิดชอบในข้อ 3..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('returnActionModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">ยืนยันส่งกลับแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. ADD / EDIT RISK MODAL -->
+  <div id="riskModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 id="riskModalTitle" class="font-bold text-base">บันทึกข้อมูลความเสี่ยง (Risk Assessment)</h3>
+        <button onclick="closeModal('riskModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveRisk(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="riskId">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเหตุการณ์ความเสี่ยง / ภัยคุกคามและช่องโหว่ *</label>
+          <input type="text" id="riskTitle" required placeholder="เช่น การโจมตี Ransomware ผ่านช่องโหว่บริการ Remote Access" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ทรัพย์สินที่เกี่ยวข้อง *</label>
+            <input type="text" id="riskAsset" required placeholder="เช่น ระบบฐานข้อมูลกลาง (AST-001)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กองผู้รับผิดชอบ *</label>
+            <select id="riskDivision" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="กองความมั่นคงปลอดภัยไซเบอร์">กองความมั่นคงปลอดภัยไซเบอร์</option>
+              <option value="กองโครงสร้างพื้นฐานและเครือข่าย">กองโครงสร้างพื้นฐานและเครือข่าย</option>
+              <option value="กองพัฒนาระบบสารสนเทศ">กองพัฒนาระบบสารสนเทศ</option>
+              <option value="กองบริหารและกำกับดูแล">กองบริหารและกำกับดูแล</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">โอกาสเกิด (Likelihood: 1–5)</label>
+            <select id="riskLikelihood" onchange="updateRiskPreviewScore()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="1">1 - น้อยมาก (Rare)</option>
+              <option value="2">2 - น้อย (Unlikely)</option>
+              <option value="3" selected>3 - ปานกลาง (Possible)</option>
+              <option value="4">4 - สูง (Likely)</option>
+              <option value="5">5 - สูงมาก (Almost Certain)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ผลกระทบ (Impact: 1–5)</label>
+            <select id="riskImpact" onchange="updateRiskPreviewScore()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="1">1 - เล็กน้อย (Negligible)</option>
+              <option value="2">2 - ต่ำ (Minor)</option>
+              <option value="3" selected>3 - ปานกลาง (Moderate)</option>
+              <option value="4">4 - สูง (Major)</option>
+              <option value="5">5 - รุนแรงวิกฤต (Catastrophic)</option>
+            </select>
+          </div>
+          <div class="col-span-2 flex items-center justify-between pt-1">
+            <span class="text-xs font-semibold text-slate-600">คะแนนความเสี่ยงที่คำนวณได้ (L × I):</span>
+            <span id="riskScorePreviewBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">9 - ปานกลาง (Medium)</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">แนวทางจัดการ (Risk Treatment)</label>
+            <select id="riskTreatment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="Mitigate (ลดความเสี่ยง)">Mitigate (ลดความเสี่ยง)</option>
+              <option value="Transfer (โอนย้ายความเสี่ยง)">Transfer (โอนย้ายความเสี่ยง)</option>
+              <option value="Avoid (หลีกเลี่ยงความเสี่ยง)">Avoid (หลีกเลี่ยงความเสี่ยง)</option>
+              <option value="Accept (ยอมรับความเสี่ยง)">Accept (ยอมรับความเสี่ยง)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะการควบคุม</label>
+            <select id="riskStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="กำลังดำเนินการตามแผน">กำลังดำเนินการตามแผน</option>
+              <option value="รอการอนุมัติแผน">รอการอนุมัติแผน</option>
+              <option value="ควบคุมความเสี่ยงแล้ว">ควบคุมความเสี่ยงแล้ว</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">มาตรการควบคุมตาม Annex A</label>
+          <input type="text" id="riskControl" placeholder="เช่น Annex A.8.7 การป้องกันมัลแวร์ และ A.8.13 การสำรองข้อมูล" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('riskModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">บันทึกข้อมูลความเสี่ยง</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. ADD / EDIT ASSET MODAL -->
+  <div id="assetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 id="assetModalTitle" class="font-bold text-base">เพิ่มทรัพย์สินสารสนเทศ (Asset Register)</h3>
+        <button onclick="closeModal('assetModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveAsset(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="assetId">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อทรัพย์สินสารสนเทศ *</label>
+          <input type="text" id="assetName" required placeholder="เช่น เครื่องแม่ข่ายฐานข้อมูลกลาง (Core DB Server)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภททรัพย์สิน *</label>
+            <select id="assetCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Data/Information">Data/Information</option>
+              <option value="People">People</option>
+              <option value="Facilities">Facilities</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กองผู้รับผิดชอบ (Owner) *</label>
+            <select id="assetDivision" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="กองโครงสร้างพื้นฐานและเครือข่าย">กองโครงสร้างพื้นฐานและเครือข่าย</option>
+              <option value="กองความมั่นคงปลอดภัยไซเบอร์">กองความมั่นคงปลอดภัยไซเบอร์</option>
+              <option value="กองพัฒนาระบบสารสนเทศ">กองพัฒนาระบบสารสนเทศ</option>
+              <option value="กองบริหารและกำกับดูแล">กองบริหารและกำกับดูแล</option>
+            </select>
+          </div>
+        </div>
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+          <p class="text-xs font-bold text-slate-700">การประเมินคุณค่าความมั่นคงปลอดภัย (CIA Triad Rating: 1–3)</p>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Confidentiality (ลับ)</label>
+              <select id="assetC" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="1">1 - ต่ำ</option>
+                <option value="2">2 - ปานกลาง</option>
+                <option value="3" selected>3 - สูง</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Integrity (ถูกต้อง)</label>
+              <select id="assetI" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="1">1 - ต่ำ</option>
+                <option value="2">2 - ปานกลาง</option>
+                <option value="3" selected>3 - สูง</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Availability (พร้อมใช้)</label>
+              <select id="assetA" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="1">1 - ต่ำ</option>
+                <option value="2" selected>2 - ปานกลาง</option>
+                <option value="3">3 - สูง</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สถานที่จัดเก็บ / รายละเอียดเพิ่มเติม</label>
+          <input type="text" id="assetLocation" placeholder="เช่น ห้อง Data Center ชั้น 3 อาคารหลัก" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('assetModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">บันทึกทรัพย์สิน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. UPLOAD DOCUMENT / ISSUE DIRECTIVE MODAL -->
+  <div id="docUploadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">บันทึกเอกสารระบบ ISMS / ออกข้อสั่งการ</h3>
+          <p class="text-xs text-sky-300">แนบไฟล์จริงจากเครื่อง หรือพิมพ์เนื้อหาเอกสารเพื่อจัดเก็บในระบบ</p>
+        </div>
+        <button onclick="closeModal('docUploadModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveDocument(event)" class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่เอกสาร ISO 27001 *</label>
+            <select id="docCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="ข้อสั่งการผู้บริหาร (Directive)">ข้อสั่งการผู้บริหาร (Directive)</option>
+              <option value="นโยบาย (Policy)">นโยบาย (Policy)</option>
+              <option value="ระเบียบปฏิบัติ (Procedure)">ระเบียบปฏิบัติ (Procedure)</option>
+              <option value="วิธีปฏิบัติงาน (Work Instruction)">วิธีปฏิบัติงาน (Work Instruction)</option>
+              <option value="แบบฟอร์ม (Form)">แบบฟอร์ม (Form)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เลขที่เอกสาร / เวอร์ชัน *</label>
+            <input type="text" id="docCode" required placeholder="เช่น DIR-2569-04 หรือ POL-ISMS-02" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเอกสาร / เรื่องข้อสั่งการ *</label>
+          <input type="text" id="docTitle" required placeholder="เช่น ข้อสั่งการเรื่องการบังคับใช้ Multi-Factor Authentication (MFA) ทุกระบบ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">อัปโหลดไฟล์จากเครื่อง (ไม่เกิน 1.5 MB เพื่อเก็บใน LocalStorage)</label>
+          <input type="file" id="docFileInput" accept=".txt,.md,.json,.csv,.png,.jpg,.jpeg,.pdf,.html" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 border border-slate-200 rounded-xl p-1.5">
+          <p class="text-[11px] text-slate-400 mt-1">หากไม่ได้เลือกไฟล์ ระบบจะสร้างเอกสารอิเล็กทรอนิกส์จากเนื้อหาด้านล่างให้โดยอัตโนมัติ</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สาระสำคัญ / เนื้อหาเอกสาร (สำหรับแสดงตัวอย่างและดาวน์โหลด) *</label>
+          <textarea id="docContent" rows="4" required placeholder="พิมพ์เนื้อหานโยบาย หรือรายละเอียดข้อสั่งการผู้บริหาร..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('docUploadModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold">บันทึกเข้าคลังเอกสาร</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. DOCUMENT VIEWER & DOWNLOAD MODAL -->
+  <div id="docViewerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-100 rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-300 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-file-lines text-sky-400"></i>
+          <h3 id="viewerDocTitle" class="font-bold text-sm sm:text-base truncate max-w-md">แสดงตัวอย่างเอกสาร</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="viewerDownloadBtn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-download"></i>
+            <span>ดาวน์โหลดไฟล์</span>
+          </button>
+          <button onclick="closeModal('docViewerModal')" class="text-slate-400 hover:text-white p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+      </div>
+      <div id="docViewerContent" class="p-6 overflow-y-auto flex-1">
+        <!-- Document preview rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. RESET CONFIRMATION MODAL (No window.confirm used) -->
+  <div id="resetConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-slate-900">คืนค่าข้อมูลตัวอย่างเริ่มต้น (Reset Demo Data)?</h3>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          การดำเนินการนี้จะล้างข้อมูลที่คุณแก้ไขหรือสร้างใหม่ใน LocalStorage และกู้คืนข้อมูลตัวอย่างมาตรฐาน ISO/IEC 27001 กลับมาทั้งหมด
+        </p>
+      </div>
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="closeModal('resetConfirmModal')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">ยกเลิก</button>
+        <button onclick="executeResetDemoData()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">ยืนยันการรีเซ็ตข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, ROLES & DEFAULT RICH MOCK DATA
+    // =========================================================================
+    const STORAGE_KEY = 'ISMS_ISO27001_PROTOTYPE_V1';
+
+    const ROLES = {
+      officer: {
+        id: 'officer',
+        label: 'เจ้าหน้าที่ (Officer)',
+        personName: 'นายธนกร วงศ์สุวรรณ',
+        position: 'นักวิชาการคอมพิวเตอร์ปฏิบัติการ',
+        department: 'กองความมั่นคงปลอดภัยไซเบอร์',
+        badgeColor: 'bg-sky-50 text-sky-800 border-sky-200',
+        bannerText: 'โหมดเจ้าหน้าที่ปฏิบัติการ: สามารถสร้างแบบฟอร์มรายงาน บันทึกความเสี่ยง/ทรัพย์สิน ส่งเรื่องขออนุมัติ และแก้ไขรายการที่ถูกส่งกลับได้'
+      },
+      div_head: {
+        id: 'div_head',
+        label: 'หัวหน้ากอง (Division Head)',
+        personName: 'นางสาวกนกวรรณ รัตนไพศาล',
+        position: 'ผู้อำนวยการกองความมั่นคงปลอดภัยไซเบอร์',
+        department: 'หัวหน้ากอง (Level 1 Approver)',
+        badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
+        bannerText: 'โหมดหัวหน้ากอง (ผู้อนุมัติขั้นที่ 1): ตรวจสอบรายงานที่เจ้าหน้าที่ส่งมา กด "อนุมัติ (ส่งต่อ ผอ.)" หรือ "ส่งกลับแก้ไข" พร้อมความเห็น'
+      },
+      director: {
+        id: 'director',
+        label: 'ผู้อำนวยการ (Director)',
+        personName: 'ดร.ปิยะพงษ์ เกียรติสกุล',
+        position: 'ผู้อำนวยการสำนักเทคโนโลยีสารสนเทศและความมั่นคงปลอดภัย',
+        department: 'ผู้บริหารสูงสุด ISMS (Final Approver)',
+        badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        bannerText: 'โหมดผู้อำนวยการ (ผู้อนุมัติขั้นสุดท้าย): พิจารณาอนุมัติขั้นสุดท้าย (Final Approve) รายการที่ผ่านหัวหน้ากองแล้ว และออกข้อสั่งการนโยบาย'
+      }
+    };
+
+    const DIVISIONS = [
+      'ทั้งหมด',
+      'กองความมั่นคงปลอดภัยไซเบอร์',
+      'กองโครงสร้างพื้นฐานและเครือข่าย',
+      'กองพัฒนาระบบสารสนเทศ',
+      'กองบริหารและกำกับดูแล'
+    ];
+
+    function getDefaultData() {
+      return {
+        currentRole: 'officer',
+        reports: [
+          {
+            id: 'RPT-2569-001',
+            type: 'รายงานการตรวจติดตามภายใน (Internal Audit)',
+            division: 'กองความมั่นคงปลอดภัยไซเบอร์',
+            title: 'รายงานผลการตรวจประเมินความสอดคล้อง Annex A.8 (การควบคุมเชิงเทคนิค)',
+            summary: 'ดำเนินการสุ่มตรวจการตั้งค่า Firewall, ระบบตรวจจับการบุกรุก (IDS/IPS) และการเข้ารหัสข้อมูลขณะส่งผ่าน (TLS 1.3) พบว่าผ่านเกณฑ์มาตรฐาน 94% มีข้อสังเกตเล็กน้อยเรื่องการหมุนเวียนรหัสผ่านบัญชีบริการ (Service Accounts)',
+            evidence: 'เอกสารบันทึกการตรวจ Audit-Checklist-A8.pdf, Log ระบบ SIEM',
+            author: 'นายธนกร วงศ์สุวรรณ',
+            updatedAt: '27 พ.ย. 2569 09:15',
+            status: 'Pending Division Head',
+            history: [
+              { date: '27 พ.ย. 2569 09:15', actor: 'นายธนกร วงศ์สุวรรณ (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'ส่งรายงานผลการตรวจประเมินภายในรอบที่ 1 เพื่อโปรดพิจารณา' }
+            ]
+          },
+          {
+            id: 'RPT-2569-002',
+            type: 'รายงานอุบัติการณ์ความมั่นคงปลอดภัย (Incident Report)',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            title: 'รายงานการระงับเหตุพยายามสแกนพอร์ตและ Brute Force จากภายนอก',
+            summary: 'ตรวจพบการสุ่มรหัสผ่านเข้าสู่ระบบ VPN Gateway จาก IP ต่างประเทศจำนวน 14,200 ครั้ง ระบบป้องกันอัตโนมัติได้บล็อก IP ต้นทางทันที ไม่พบการเข้าถึงข้อมูลภายในองค์กร',
+            evidence: 'Firewall-Incident-Log-Nov26.csv',
+            author: 'นายศุภชัย เจริญสุข',
+            updatedAt: '26 พ.ย. 2569 16:40',
+            status: 'Pending Division Head',
+            history: [
+              { date: '26 พ.ย. 2569 16:40', actor: 'นายศุภชัย เจริญสุข (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'รายงานสรุปเหตุการณ์และมาตรการปิดกั้นเพิ่มเติม' }
+            ]
+          },
+          {
+            id: 'RPT-2569-003',
+            type: 'รายงานการประเมินความเสี่ยง (Risk Assessment)',
+            division: 'กองพัฒนาระบบสารสนเทศ',
+            title: 'รายงานการประเมินความเสี่ยงระบบบริการประชาชนออนไลน์ (e-Service Portal)',
+            summary: 'ประเมินความเสี่ยงก่อนเปิดใช้งานระบบเวอร์ชันใหม่ ครอบคลุม OWASP Top 10 และดำเนินการทำ Penetration Testing เรียบร้อยแล้ว ความเสี่ยงที่เหลืออยู่ (Residual Risk) อยู่ในระดับต่ำที่ยอมรับได้',
+            evidence: 'Pentest-Executive-Summary-v2.pdf',
+            author: 'นางสาวพิมพ์ชนก แก้วมณี',
+            updatedAt: '25 พ.ย. 2569 14:20',
+            status: 'Pending Director',
+            history: [
+              { date: '24 พ.ย. 2569 11:00', actor: 'นางสาวพิมพ์ชนก แก้วมณี (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'ขออนุมัติผลการประเมินความเสี่ยงก่อนขึ้นระบบจริง' },
+              { date: '25 พ.ย. 2569 14:20', actor: 'นางสาวกนกวรรณ รัตนไพศาล (หัวหน้ากอง)', action: 'อนุมัติขั้นที่ 1 (ส่งต่อ ผอ.)', comment: 'ตรวจสอบผล Pentest แล้ว ครบถ้วนตามเกณฑ์ เห็นควรเสนอผู้อำนวยการอนุมัติ' }
+            ]
+          },
+          {
+            id: 'RPT-2569-004',
+            type: 'แผนจัดการความเสี่ยง (Risk Treatment Plan)',
+            division: 'กองความมั่นคงปลอดภัยไซเบอร์',
+            title: 'แผนยกระดับระบบสำรองข้อมูลแบบแยกเครือข่าย (Immutable Offline Backup)',
+            summary: 'จัดทำแผนป้องกันความเสี่ยงจาก Ransomware โดยเพิ่มระบบจัดเก็บสำรองข้อมูลแบบ Immutable Storage ที่ไม่สามารถแก้ไขหรือลบได้ภายในระยะเวลา 30 วัน ตามข้อกำหนด Annex A.8.13',
+            evidence: 'RTP-2569-Backup-Architecture.pdf',
+            author: 'นายธนกร วงศ์สุวรรณ',
+            updatedAt: '24 พ.ย. 2569 10:30',
+            status: 'Pending Director',
+            history: [
+              { date: '23 พ.ย. 2569 15:10', actor: 'นายธนกร วงศ์สุวรรณ (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'เสนอแผนจัดการความเสี่ยง RSK-001' },
+              { date: '24 พ.ย. 2569 10:30', actor: 'นางสาวกนกวรรณ รัตนไพศาล (หัวหน้ากอง)', action: 'อนุมัติขั้นที่ 1 (ส่งต่อ ผอ.)', comment: 'เห็นชอบตามแผนงานเพื่อลดความเสี่ยงระดับวิกฤต' }
+            ]
+          },
+          {
+            id: 'RPT-2569-005',
+            type: 'รายงานการตรวจติดตามภายใน (Internal Audit)',
+            division: 'กองบริหารและกำกับดูแล',
+            title: 'รายงานการทบทวนสิทธิ์การเข้าถึงข้อมูลของบุคลากรที่โอนย้าย/ลาออก',
+            summary: 'ตรวจสอบบัญชีผู้ใช้งานระบบสารสนเทศย้อนหลัง 6 เดือน พบว่ามีการเพิกถอนสิทธิ์ภายใน 24 ชั่วโมงตามนโยบาย จำนวน 98% เหลือ 1 บัญชีทดสอบที่ต้องปิดการใช้งาน',
+            evidence: 'HR-Access-Review-Q4.xlsx',
+            author: 'นายธนกร วงศ์สุวรรณ',
+            updatedAt: '22 พ.ย. 2569 17:05',
+            status: 'Returned',
+            history: [
+              { date: '21 พ.ย. 2569 09:30', actor: 'นายธนกร วงศ์สุวรรณ (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'ส่งรายงานผลการทบทวนสิทธิ์ผู้ใช้งาน' },
+              { date: '22 พ.ย. 2569 17:05', actor: 'นางสาวกนกวรรณ รัตนไพศาล (หัวหน้ากอง)', action: 'ส่งกลับแก้ไข', comment: 'กรุณาแนบหลักฐานการปิดบัญชีทดสอบที่ตรวจพบ 1 บัญชี และระบุวันที่ดำเนินการเสร็จสิ้นเพิ่มเติม' }
+            ]
+          },
+          {
+            id: 'RPT-2569-006',
+            type: 'รายงานการทบทวนของฝ่ายบริหาร (Management Review)',
+            division: 'กองบริหารและกำกับดูแล',
+            title: 'รายงานสรุปผลการทบทวนระบบ ISMS โดยฝ่ายบริหาร ประจำครึ่งปีแรก 2569',
+            summary: 'สรุปตัวชี้วัด KPI ความมั่นคงปลอดภัยสารสนเทศ สถานะความเสี่ยง การจัดสรรทรัพยากร และแผนการอบรมสร้างความตระหนักรู้ (Security Awareness) ให้บุคลากร 100%',
+            evidence: 'Minutes-Management-Review-1-2569.pdf',
+            author: 'นางสาวพิมพ์ชนก แก้วมณี',
+            updatedAt: '18 พ.ย. 2569 11:45',
+            status: 'Approved',
+            history: [
+              { date: '15 พ.ย. 2569 10:00', actor: 'นางสาวพิมพ์ชนก แก้วมณี (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'นำส่งรายงานการประชุมทบทวนฝ่ายบริหาร' },
+              { date: '16 พ.ย. 2569 14:15', actor: 'นางสาวกนกวรรณ รัตนไพศาล (หัวหน้ากอง)', action: 'อนุมัติขั้นที่ 1 (ส่งต่อ ผอ.)', comment: 'ตรวจสอบความถูกต้องเรียบร้อย' },
+              { date: '18 พ.ย. 2569 11:45', actor: 'ดร.ปิยะพงษ์ เกียรติสกุล (ผู้อำนวยการ)', action: 'อนุมัติขั้นสุดท้าย (Approved)', comment: 'อนุมัติและให้ทุกกองถือปฏิบัติตามมติที่ประชุม' }
+            ]
+          },
+          {
+            id: 'RPT-2569-007',
+            type: 'รายงานการประเมินความเสี่ยง (Risk Assessment)',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            title: 'รายงานการประเมินความเสี่ยงห้องศูนย์ข้อมูลหลัก (Data Center Physical Security)',
+            summary: 'ตรวจสอบระบบควบคุมการเข้าออกด้วย Biometric ระบบดับเพลิงอัตโนมัติ (FM-200) และระบบสำรองไฟฟ้า UPS มีความพร้อมใช้งาน 99.99%',
+            evidence: 'DC-Physical-Audit-2569.pdf',
+            author: 'นายศุภชัย เจริญสุข',
+            updatedAt: '12 พ.ย. 2569 15:00',
+            status: 'Approved',
+            history: [
+              { date: '10 พ.ย. 2569 09:00', actor: 'นายศุภชัย เจริญสุข (เจ้าหน้าที่)', action: 'ส่งขออนุมัติ', comment: 'ส่งผลประเมินความปลอดภัยทางกายภาพ' },
+              { date: '11 พ.ย. 2569 11:20', actor: 'นางสาวกนกวรรณ รัตนไพศาล (หัวหน้ากอง)', action: 'อนุมัติขั้นที่ 1 (ส่งต่อ ผอ.)', comment: 'เห็นชอบ' },
+              { date: '12 พ.ย. 2569 15:00', actor: 'ดร.ปิยะพงษ์ เกียรติสกุล (ผู้อำนวยการ)', action: 'อนุมัติขั้นสุดท้าย (Approved)', comment: 'อนุมัติ' }
+            ]
+          }
+        ],
+        risks: [
+          {
+            id: 'RSK-001',
+            title: 'การโจมตีเรียกค่าไถ่ (Ransomware) เข้ารหัสฐานข้อมูลหลัก',
+            asset: 'ระบบฐานข้อมูลกลาง (AST-001)',
+            division: 'กองความมั่นคงปลอดภัยไซเบอร์',
+            likelihood: 4,
+            impact: 5,
+            treatment: 'Mitigate (ลดความเสี่ยง)',
+            control: 'Annex A.8.7 ป้องกันมัลแวร์, A.8.13 Immutable Backup',
+            status: 'รอการอนุมัติแผน'
+          },
+          {
+            id: 'RSK-002',
+            title: 'การรั่วไหลของข้อมูลส่วนบุคคลผ่านช่องโหว่ API เว็บแอปพลิเคชัน',
+            asset: 'ระบบบริการประชาชน e-Service (AST-002)',
+            division: 'กองพัฒนาระบบสารสนเทศ',
+            likelihood: 3,
+            impact: 5,
+            treatment: 'Mitigate (ลดความเสี่ยง)',
+            control: 'Annex A.8.26 Security Requirements, WAF & API Gateway',
+            status: 'กำลังดำเนินการตามแผน'
+          },
+          {
+            id: 'RSK-003',
+            title: 'การเข้าถึงระบบเครือข่ายโดยไม่ได้รับอนุญาตผ่านบัญชีที่ไม่มี MFA',
+            asset: 'ระบบเครือข่าย VPN & Active Directory (AST-003)',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            likelihood: 4,
+            impact: 3,
+            treatment: 'Mitigate (ลดความเสี่ยง)',
+            control: 'Annex A.8.5 การพิสูจน์ตัวตนที่มั่นคง (MFA 100%)',
+            status: 'กำลังดำเนินการตามแผน'
+          },
+          {
+            id: 'RSK-004',
+            title: 'ความล่าช้าในการอัปเดตแพตช์ช่องโหว่ระบบปฏิบัติการเครื่องแม่ข่าย',
+            asset: 'กลุ่มเครื่องแม่ข่ายเสมือน VMware Cluster (AST-004)',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            likelihood: 3,
+            impact: 3,
+            treatment: 'Mitigate (ลดความเสี่ยง)',
+            control: 'Annex A.8.8 Management of Technical Vulnerabilities',
+            status: 'ควบคุมความเสี่ยงแล้ว'
+          },
+          {
+            id: 'RSK-005',
+            title: 'บุคลากรหลงเชื่ออีเมลหลอกลวง (Spear Phishing)',
+            asset: 'บุคลากรผู้ใช้งานระบบสารสนเทศ (AST-006)',
+            division: 'กองบริหารและกำกับดูแล',
+            likelihood: 3,
+            impact: 2,
+            treatment: 'Mitigate (ลดความเสี่ยง)',
+            control: 'Annex A.6.3 Information Security Awareness & Training',
+            status: 'กำลังดำเนินการตามแผน'
+          },
+          {
+            id: 'RSK-006',
+            title: 'ระบบปรับอากาศสำรองในห้องศูนย์ข้อมูลขัดข้องชั่วคราว',
+            asset: 'ห้องศูนย์ข้อมูลหลัก Data Center (AST-007)',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            likelihood: 1,
+            impact: 4,
+            treatment: 'Accept (ยอมรับความเสี่ยง)',
+            control: 'Annex A.7.11 Supporting Utilities & ระบบแจ้งเตือนอุณหภูมิ',
+            status: 'ควบคุมความเสี่ยงแล้ว'
+          }
+        ],
+        assets: [
+          {
+            id: 'AST-001',
+            name: 'ระบบฐานข้อมูลกลางองค์กร (Core Enterprise Database)',
+            category: 'Data/Information',
+            division: 'กองพัฒนาระบบสารสนเทศ',
+            c: 3, i: 3, a: 3,
+            location: 'Private Cloud Zone A (Encrypted Storage)'
+          },
+          {
+            id: 'AST-002',
+            name: 'เว็บแอปพลิเคชันบริการประชาชน (e-Service Portal)',
+            category: 'Software',
+            division: 'กองพัฒนาระบบสารสนเทศ',
+            c: 3, i: 3, a: 3,
+            location: 'DMZ Production Cluster'
+          },
+          {
+            id: 'AST-003',
+            name: 'อุปกรณ์ไฟร์วอลล์หลักและระบบ VPN Gateway (NGFW)',
+            category: 'Hardware',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            c: 2, i: 3, a: 3,
+            location: 'ห้องศูนย์ข้อมูลหลัก Rack A01-A02'
+          },
+          {
+            id: 'AST-004',
+            name: 'ระบบเฝ้าระวังเหตุการณ์ความมั่นคงปลอดภัย (SIEM & SOC Platform)',
+            category: 'Software',
+            division: 'กองความมั่นคงปลอดภัยไซเบอร์',
+            c: 3, i: 3, a: 2,
+            location: 'Security Operations Zone'
+          },
+          {
+            id: 'AST-005',
+            name: 'คลังข้อมูลบันทึกจราจรทางคอมพิวเตอร์ (Centralized Log Archive)',
+            category: 'Data/Information',
+            division: 'กองความมั่นคงปลอดภัยไซเบอร์',
+            c: 3, i: 3, a: 2,
+            location: 'WORM Storage Server (เก็บข้อมูลตาม พ.ร.บ. คอมฯ)'
+          },
+          {
+            id: 'AST-006',
+            name: 'ผู้ดูแลระบบเครือข่ายและผู้ดูแลความมั่นคงปลอดภัย (Privileged Admins)',
+            category: 'People',
+            division: 'กองบริหารและกำกับดูแล',
+            c: 3, i: 2, a: 2,
+            location: 'สำนักเทคโนโลยีสารสนเทศฯ'
+          },
+          {
+            id: 'AST-007',
+            name: 'ห้องศูนย์ข้อมูลหลัก (Primary Data Center Facility)',
+            category: 'Facilities',
+            division: 'กองโครงสร้างพื้นฐานและเครือข่าย',
+            c: 2, i: 2, a: 3,
+            location: 'อาคารอำนวยการ ชั้น 3 (ควบคุมสิทธิ์ Biometric)'
+          }
+        ],
+        documents: [
+          {
+            id: 'DOC-001',
+            code: 'POL-ISMS-001 (v3.0)',
+            category: 'นโยบาย (Policy)',
+            title: 'นโยบายความมั่นคงปลอดภัยสารสนเทศแม่บท (Information Security Policy)',
+            author: 'ดร.ปิยะพงษ์ เกียรติสกุล (ผู้อำนวยการ)',
+            date: '01 ต.ค. 2569',
+            fileName: 'POL-ISMS-001_Master_Policy_2569.txt',
+            mimeType: 'text/plain',
+            content: `นโยบายความมั่นคงปลอดภัยสารสนเทศแม่บท (ISO/IEC 27001:2022 Clause 5.2)\nเลขที่เอกสาร: POL-ISMS-001 เวอร์ชัน 3.0\nวันที่มีผลบังคับใช้: 1 ตุลาคม 2569\n\n1. วัตถุประสงค์:\nเพื่อให้การบริหารจัดการความมั่นคงปลอดภัยสารสนเทศขององค์กรเป็นไปตามมาตรฐานสากล ISO/IEC 27001 สามารถรักษาความลับ (Confidentiality) ความถูกต้องครบถ้วน (Integrity) และความพร้อมใช้งาน (Availability) ของข้อมูลและระบบสารสนเทศ\n\n2. ขอบเขตการบังคับใช้:\nครอบคลุมบุคลากรทุกระดับ ผู้รับจ้างภายนอก ระบบสารสนเทศ เครือข่าย และสถานที่ตั้งศูนย์ข้อมูลทั้งหมด\n\n3. ข้อกำหนดหลัก:\n- ผู้บริหารสูงสุดให้การสนับสนุนทรัพยากรและการปรับปรุงระบบ ISMS อย่างต่อเนื่อง\n- ต้องมีการประเมินความเสี่ยงด้านความมั่นคงปลอดภัยสารสนเทศอย่างน้อยปีละ 1 ครั้ง\n- บุคลากรทุกคนต้องปฏิบัติตามแนวปฏิบัติในการรักษาความลับของข้อมูลและรายงานอุบัติการณ์ทันทีที่พบเห็น\n\nลงนามอนุมัติ: ดร.ปิยะพงษ์ เกียรติสกุล (ผู้อำนวยการ)`
+          },
+          {
+            id: 'DOC-002',
+            code: 'DIR-2569-01',
+            category: 'ข้อสั่งการผู้บริหาร (Directive)',
+            title: 'ข้อสั่งการเรื่อง มาตรการบังคับใช้การพิสูจน์ตัวตนหลายปัจจัย (MFA) ทุกระบบงาน',
+            author: 'ดร.ปิยะพงษ์ เกียรติสกุล (ผู้อำนวยการ)',
+            date: '15 พ.ย. 2569',
+            fileName: 'Directive_2569-01_MFA_Enforcement.txt',
+            mimeType: 'text/plain',
+            content: `บันทึกข้อความ / ข้อสั่งการผู้อำนวยการ\nที่: อว. 0512/ว.108\nเรื่อง: มาตรการบังคับใช้การพิสูจน์ตัวตนหลายปัจจัย (Multi-Factor Authentication: MFA)\n\nเรียน หัวหน้ากองทุกกอง และเจ้าหน้าที่ผู้ปฏิบัติงาน\n\nตามที่ปรากฏภัยคุกคามทางไซเบอร์ในรูปแบบการโจรกรรมรหัสผ่านและการโจมตีระบบยืนยันตัวตนเพิ่มสูงขึ้น เพื่อให้สอดคล้องกับมาตรฐาน ISO/IEC 27001 Annex A.8.5 จึงมีข้อสั่งการดังนี้:\n\n1. ให้กองโครงสร้างพื้นฐานและเครือข่าย และกองพัฒนาระบบสารสนเทศ ดำเนินการเปิดใช้งานระบบ MFA สำหรับการเข้าถึง VPN, Email, Cloud Portal และบัญชีผู้ดูแลระบบ (Privileged Accounts) ครบ 100% ภายในวันที่ 15 ธันวาคม 2569\n2. ให้กองความมั่นคงปลอดภัยไซเบอร์ รายงานผลการตรวจสอบความครบถ้วนของการเปิดใช้งาน MFA ต่อผู้อำนวยการทุกวันศุกร์\n\nจึงเรียนมาเพื่อโปรดถือปฏิบัติโดยเคร่งครัด\n(ดร.ปิยะพงษ์ เกียรติสกุล)\nผู้อำนวยการ`
+          },
+          {
+            id: 'DOC-003',
+            code: 'PRO-ISMS-004 (v2.1)',
+            category: 'ระเบียบปฏิบัติ (Procedure)',
+            title: 'ระเบียบปฏิบัติการบริหารจัดการอุบัติการณ์ความมั่นคงปลอดภัย (Incident Response)',
+            author: 'นางสาวกนกวรรณ รัตนไพศาล (หัวหน้ากอง)',
+            date: '10 ต.ค. 2569',
+            fileName: 'PRO-ISMS-004_Incident_Response_Procedure.txt',
+            mimeType: 'text/plain',
+            content: `ระเบียบปฏิบัติการบริหารจัดการอุบัติการณ์ความมั่นคงปลอดภัยสารสนเทศ\nรหัสเอกสาร: PRO-ISMS-004 (Annex A.5.24 - A.5.28)\n\nขั้นตอนการปฏิบัติงานเมื่อเกิดเหตุ (Incident Handling Workflow):\n1. การตรวจพบและแจ้งเหตุ (Detection & Reporting): แจ้งทีม CSIRT ภายใน 15 นาทีหลังพบความผิดปกติ\n2. การประเมินและจัดระดับความรุนแรง (Triage & Classification): แบ่งเป็น 4 ระดับ (Low, Medium, High, Critical)\n3. การควบคุมและระงับเหตุ (Containment): ตัดการเชื่อมต่อเครื่องที่ติดมัลแวร์ออกจากเครือข่ายหลักทันที\n4. การกำจัดต้นตอและกู้คืนระบบ (Eradication & Recovery): ล้างช่องโหว่และกู้คืนข้อมูลจากแหล่งสำรองที่ปลอดภัย\n5. การสรุปบทเรียน (Lessons Learned): จัดทำรายงาน Incident Report เสนอหัวหน้ากองและผู้อำนวยการภายใน 48 ชั่วโมง`
+          },
+          {
+            id: 'DOC-004',
+            code: 'WI-SEC-012 (v1.4)',
+            category: 'วิธีปฏิบัติงาน (Work Instruction)',
+            title: 'วิธีปฏิบัติงานการสำรองข้อมูลและทดสอบการกู้คืนระบบ (Backup & Restore)',
+            author: 'นายศุภชัย เจริญสุข (เจ้าหน้าที่)',
+            date: '20 ต.ค. 2569',
+            fileName: 'WI-SEC-012_Backup_Work_Instruction.txt',
+            mimeType: 'text/plain',
+            content: `วิธีปฏิบัติงานมาตรฐาน (Work Instruction)\nเรื่อง: การสำรองข้อมูลและทดสอบการกู้คืนระบบ (Annex A.8.13)\n\n1. รอบการสำรองข้อมูล (Backup Schedule):\n- Full Backup: ทุกวันอาทิตย์ เวลา 01.00 น.\n- Incremental Backup: ทุกวันจันทร์ - เสาร์ เวลา 02.00 น.\n- Off-site / Immutable Copy: ซิงค์ข้อมูลไปยังศูนย์สำรองทุกวันเวลา 04.00 น.\n\n2. การทดสอบกู้คืนข้อมูล (Restore Drill):\n- ต้องดำเนินการทดสอบกู้คืนข้อมูลจากสื่อสำรองอย่างน้อยไตรมาสละ 1 ครั้ง และบันทึกหลักฐานลงในแบบฟอร์ม FM-BC-02`
+          },
+          {
+            id: 'DOC-005',
+            code: 'DIR-2569-02',
+            category: 'ข้อสั่งการผู้บริหาร (Directive)',
+            title: 'ข้อสั่งการเรื่อง การเตรียมความพร้อมรับการตรวจประเมิน Surveillance Audit ประจำปี',
+            author: 'ดร.ปิยะพงษ์ เกียรติสกุล (ผู้อำนวยการ)',
+            date: '20 พ.ย. 2569',
+            fileName: 'Directive_2569-02_Surveillance_Audit_Prep.txt',
+            mimeType: 'text/plain',
+            content: `ข้อสั่งการผู้อำนวยการ\nเรื่อง: การเตรียมความพร้อมรับการตรวจประเมินรักษามาตรฐาน (Surveillance Audit) ISO/IEC 27001\n\nให้ทุกกองดำเนินการทบทวนรายการดังต่อไปนี้ให้แล้วเสร็จก่อนการตรวจประเมิน:\n1. ปรับปรุงทะเบียนทรัพย์สินสารสนเทศ (Asset Register) ให้เป็นปัจจุบัน\n2. ตรวจสอบสถานะการปิดข้อบกพร่อง (CAR) จากรอบการตรวจติดตามภายในครั้งที่ผ่านมา\n3. จัดเตรียมหลักฐานการอนุมัติแผนจัดการความเสี่ยงฉบับล่าสุดในระบบ ISMS Portal`
+          },
+          {
+            id: 'DOC-006',
+            code: 'FM-ISMS-009 (v2.0)',
+            category: 'แบบฟอร์ม (Form)',
+            title: 'แบบฟอร์มขออนุมัติเปลี่ยนแปลงค่าระบบสารสนเทศ (Change Request Form)',
+            author: 'กองพัฒนาระบบสารสนเทศ',
+            date: '05 ต.ค. 2569',
+            fileName: 'FM-ISMS-009_Change_Request_Form.txt',
+            mimeType: 'text/plain',
+            content: `แบบฟอร์มขออนุมัติการเปลี่ยนแปลงระบบสารสนเทศ (Change Management - Annex A.8.32)\nรหัสแบบฟอร์ม: FM-ISMS-009\n\n[ ] ประเภทการเปลี่ยนแปลง:  ( ) Normal Change   ( ) Emergency Change   ( ) Standard Change\n[ ] ระบบที่ได้รับผลกระทบ: ...........................................................\n[ ] ผลการประเมินผลกระทบด้านความมั่นคงปลอดภัย: ........................................\n[ ] แผนการย้อนกลับ (Rollback Plan): ..................................................\n\nลงชื่อผู้ขอเปลี่ยนแปลง (เจ้าหน้าที่) / ผู้ตรวจสอบ (หัวหน้ากอง) / ผู้อนุมัติ (ผู้อำนวยการ)`
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE HELPERS
+    // =========================================================================
+    let appState = null;
+    let currentPage = 'dashboard';
+    let selectedDivisionFilter = 'ทั้งหมด';
+    let selectedDocCategory = 'ทั้งหมด';
+    let matrixFilter = null; // { l: number, i: number } or null
+    let riskDonutChartInstance = null;
+    let divisionBarChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          // Validate basic structure
+          if (!appState.reports || !appState.risks || !appState.assets || !appState.documents) {
+            appState = getDefaultData();
+            saveState();
+          }
+        } else {
+          appState = getDefaultData();
+          saveState();
+        }
+      } catch (e) {
+        console.error('Error loading localStorage:', e);
+        appState = getDefaultData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('พื้นที่จัดเก็บ LocalStorage เต็ม กรุณาลบไฟล์ขนาดใหญ่บางส่วน', 'error');
+      }
+    }
+
+    function getCurrentTimestampTH() {
+      const now = new Date();
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = months[now.getMonth()];
+      const year = now.getFullYear() + 543;
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${day} ${month} ${year} ${hh}:${mm}`;
+    }
+
+    // =========================================================================
+    // 3. ROLE SWITCHER & NAVIGATION
+    // =========================================================================
+    function switchRole(roleId) {
+      if (!ROLES[roleId]) return;
+      appState.currentRole = roleId;
+      saveState();
+      updateRoleUI();
+      renderAll();
+      showToast(`สลับบทบาทเป็น "${ROLES[roleId].label}" เรียบร้อยแล้ว`, 'info');
+    }
+
+    function updateRoleUI() {
+      const role = ROLES[appState.currentRole];
+
+      // Update Navbar Role Buttons
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const r = btn.getAttribute('data-role');
+        if (r === appState.currentRole) {
+          if (r === 'officer') {
+            btn.className = 'role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-sky-600 text-white shadow';
+          } else if (r === 'div_head') {
+            btn.className = 'role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+          } else {
+            btn.className = 'role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow';
+          }
+        } else {
+          btn.className = 'role-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-200/70';
+        }
+      });
+
+      // Update Sidebar Role Box
+      document.getElementById('sidebarRoleTitle').textContent = role.label;
+      document.getElementById('sidebarRoleDept').textContent = `${role.personName} • ${role.department}`;
+      const pulse = document.getElementById('sidebarRolePulse');
+      pulse.className = `w-2.5 h-2.5 rounded-full animate-pulse ${
+        role.id === 'officer' ? 'bg-sky-400' : role.id === 'div_head' ? 'bg-amber-400' : 'bg-emerald-400'
+      }`;
+
+      // Update Context Banner
+      const banner = document.getElementById('roleContextBanner');
+      banner.className = `mt-2.5 px-3.5 py-2 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 border ${role.badgeColor}`;
+      banner.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="font-bold"><i class="fa-solid fa-id-badge mr-1"></i>${role.label} (${role.personName}):</span>
+          <span>${role.bannerText}</span>
+        </div>
+        <span class="font-semibold underline cursor-pointer" onclick="navigate('reports')">ไปยังคิวงานของฉัน &rarr;</span>
+      `;
+
+      // Update Create Report Button visibility/style based on role
+      const createBtnContainer = document.getElementById('reportCreateBtnContainer');
+      if (role.id === 'officer') {
+        createBtnContainer.innerHTML = `
+          <button onclick="openReportModal()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-md flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-file-circle-plus text-sm"></i>
+            <span>สร้างแบบฟอร์มรายงานใหม่</span>
+          </button>
+        `;
+      } else {
+        createBtnContainer.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
+              <i class="fa-solid fa-gavel text-amber-600 mr-1"></i>โหมดพิจารณาอนุมัติ (${role.label})
+            </span>
+            <button onclick="openReportModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>สร้างรายงาน</span>
+            </button>
+          </div>
+        `;
+      }
+
+      // Update Document Upload Button Label
+      const docBtnText = document.getElementById('docUploadBtnText');
+      if (docBtnText) {
+        docBtnText.textContent = role.id === 'director'
+          ? 'ออกข้อสั่งการผู้บริหาร / อัปโหลดนโยบาย'
+          : 'อัปโหลดเอกสาร / บันทึกไฟล์ใหม่';
+      }
+    }
+
+    function navigate(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll('.page-view').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${pageId}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Update Sidebar Active Nav Styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const nav = btn.getAttribute('data-nav');
+        if (nav === pageId) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-sky-600 text-white shadow-md shadow-sky-900/40';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition-all';
+        }
+      });
+
+      // Update Header Titles
+      const meta = {
+        dashboard: { title: 'ภาพรวมระบบ ISMS (Executive Dashboard)', sub: 'ติดตามความพร้อม ISO/IEC 27001 การจัดการความเสี่ยง และลำดับขั้นการอนุมัติเอกสาร' },
+        reports: { title: 'ระบบฟอร์มรายงาน & คิวอนุมัติตามลำดับขั้น', sub: 'จัดการแบบฟอร์มรายงาน ISO 27001 แยกตามกอง พร้อมระบบอนุมัติ 3 ระดับ' },
+        risks: { title: 'การจัดการความเสี่ยง (Risk Management)', sub: 'ประเมินโอกาสเกิดและผลกระทบ (5×5 Matrix) พร้อมแผนจัดการความเสี่ยงตาม Clause 6.1.2' },
+        assets: { title: 'ทะเบียนทรัพย์สินสารสนเทศ (Asset Register)', sub: 'บัญชีทรัพย์สินสารสนเทศและการจัดชั้นความลับ CIA Triad ตาม Annex A.5.9' },
+        documents: { title: 'ทะเบียนเอกสาร ข้อสั่งการผู้บริหาร & คลังไฟล์', sub: 'ศูนย์กลางจัดเก็บ เรียกดูตัวอย่าง และดาวน์โหลดเอกสารระบบ ISMS' }
+      };
+      document.getElementById('pageTitle').textContent = meta[pageId].title;
+      document.getElementById('pageSubtitle').textContent = meta[pageId].sub;
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+
+      if (pageId === 'dashboard') {
+        renderDashboard();
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 4. QUEUE & BADGE COUNTERS
+    // =========================================================================
+    function getMyPendingCount() {
+      const role = appState.currentRole;
+      if (role === 'officer') {
+        return appState.reports.filter(r => r.status === 'Draft' || r.status === 'Returned').length;
+      } else if (role === 'div_head') {
+        return appState.reports.filter(r => r.status === 'Pending Division Head').length;
+      } else if (role === 'director') {
+        return appState.reports.filter(r => r.status === 'Pending Director').length;
+      }
+      return 0;
+    }
+
+    function updateBadges() {
+      const queueCount = getMyPendingCount();
+      document.getElementById('navQueueBadge').textContent = queueCount;
+
+      const highRisks = appState.risks.filter(r => (r.likelihood * r.impact) >= 10).length;
+      document.getElementById('navRiskBadge').textContent = highRisks;
+    }
+
+    // =========================================================================
+    // 5. PAGE 1: DASHBOARD & CHARTS
+    // =========================================================================
+    function renderDashboard() {
+      const totalRisks = appState.risks.length;
+      const highRisks = appState.risks.filter(r => (r.likelihood * r.impact) >= 10).length;
+      const totalAssets = appState.assets.length;
+      const criticalAssets = appState.assets.filter(a => (a.c + a.i + a.a) >= 8).length;
+      const myQueue = getMyPendingCount();
+
+      // Calculate dynamic readiness score based on approved reports & controlled risks
+      const approvedReports = appState.reports.filter(r => r.status === 'Approved').length;
+      const readiness = Math.min(98.5, (78 + (approvedReports * 2.2) + ((totalRisks - highRisks) * 0.8))).toFixed(1);
+
+      document.getElementById('kpiReadiness').textContent = `${readiness}%`;
+      document.getElementById('kpiReadinessBar').style.width = `${readiness}%`;
+      document.getElementById('kpiHighRisks').textContent = highRisks;
+      document.getElementById('kpiTotalRisksSub').textContent = `จากทั้งหมด ${totalRisks} รายการ`;
+      document.getElementById('kpiTotalAssets').textContent = totalAssets;
+      document.getElementById('kpiCriticalAssets').textContent = `${criticalAssets} Critical`;
+      document.getElementById('kpiMyQueue').textContent = myQueue;
+
+      const queueLabels = {
+        officer: 'งานร่าง / ถูกส่งกลับแก้ไข (เจ้าหน้าที่)',
+        div_head: 'รายงานรออนุมัติขั้นที่ 1 (หัวหน้ากอง)',
+        director: 'รายงานรออนุมัติขั้นสุดท้าย (ผู้อำนวยการ)'
+      };
+      document.getElementById('kpiQueueLabel').textContent = queueLabels[appState.currentRole];
+
+      // Render Recent Activity Feed from Reports History
+      const allActivities = [];
+      appState.reports.forEach(rep => {
+        rep.history.forEach(h => {
+          allActivities.push({
+            code: rep.id,
+            title: rep.title,
+            date: h.date,
+            actor: h.actor,
+            action: h.action,
+            comment: h.comment
+          });
+        });
+      });
+
+      const feedContainer = document.getElementById('dashboardActivityFeed');
+      feedContainer.innerHTML = allActivities.slice(-6).reverse().map(act => {
+        let iconClass = 'bg-sky-100 text-sky-600 fa-paper-plane';
+        if (act.action.includes('ส่งกลับ')) iconClass = 'bg-rose-100 text-rose-600 fa-rotate-left';
+        else if (act.action.includes('ขั้นสุดท้าย')) iconClass = 'bg-emerald-100 text-emerald-600 fa-check-double';
+        else if (act.action.includes('อนุมัติขั้นที่ 1')) iconClass = 'bg-amber-100 text-amber-600 fa-check';
+
+        return `
+          <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${iconClass.split(' ').slice(0, 2).join(' ')}">
+              <i class="fa-solid ${iconClass.split(' ')[2]} text-xs"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800 truncate">${act.code}: ${act.action}</span>
+                <span class="text-[10px] text-slate-400 whitespace-nowrap">${act.date}</span>
+              </div>
+              <p class="text-xs text-slate-600 truncate mt-0.5">${act.title}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">โดย ${act.actor}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      // 1. Risk Profile Donut Chart
+      const low = appState.risks.filter(r => r.likelihood * r.impact <= 4).length;
+      const med = appState.risks.filter(r => { const s = r.likelihood * r.impact; return s >= 5 && s <= 9; }).length;
+      const high = appState.risks.filter(r => { const s = r.likelihood * r.impact; return s >= 10 && s <= 15; }).length;
+      const crit = appState.risks.filter(r => r.likelihood * r.impact >= 16).length;
+
+      const ctxDonut = document.getElementById('riskDonutChart').getContext('2d');
+      if (riskDonutChartInstance) riskDonutChartInstance.destroy();
+      riskDonutChartInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['ต่ำ (Low: 1-4)', 'ปานกลาง (Medium: 5-9)', 'สูง (High: 10-15)', 'วิกฤต (Critical: 16-25)'],
+          datasets: [{
+            data: [low, med, high, crit],
+            backgroundColor: ['#10B981', '#F59E0B', '#F97316', '#E11D48'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Prompt', size: 11 }, padding: 14, usePointStyle: true }
+            }
+          }
+        }
+      });
+
+      // 2. Division Reports Stacked Bar Chart
+      const divs = DIVISIONS.slice(1);
+      const shortLabels = ['ความมั่นคงฯ ไซเบอร์', 'โครงสร้างพื้นฐานฯ', 'พัฒนาระบบสารสนเทศ', 'บริหารและกำกับดูแล'];
+
+      const approvedData = divs.map(d => appState.reports.filter(r => r.division === d && r.status === 'Approved').length);
+      const pendingDirData = divs.map(d => appState.reports.filter(r => r.division === d && r.status === 'Pending Director').length);
+      const pendingHeadData = divs.map(d => appState.reports.filter(r => r.division === d && r.status === 'Pending Division Head').length);
+      const returnedOrDraftData = divs.map(d => appState.reports.filter(r => r.division === d && (r.status === 'Returned' || r.status === 'Draft')).length);
+
+      const ctxBar = document.getElementById('divisionBarChart').getContext('2d');
+      if (divisionBarChartInstance) divisionBarChartInstance.destroy();
+      divisionBarChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: shortLabels,
+          datasets: [
+            { label: 'อนุมัติแล้ว', data: approvedData, backgroundColor: '#10B981', borderRadius: 4 },
+            { label: 'รอ ผอ. อนุมัติ', data: pendingDirData, backgroundColor: '#0284C7', borderRadius: 4 },
+            { label: 'รอหัวหน้ากอง', data: pendingHeadData, backgroundColor: '#F59E0B', borderRadius: 4 },
+            { label: 'ร่าง / ส่งกลับแก้ไข', data: returnedOrDraftData, backgroundColor: '#F43F5E', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11 } } },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Prompt', size: 11 } } }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Prompt', size: 11 }, padding: 12, usePointStyle: true }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. PAGE 2: REPORTS & HIERARCHICAL APPROVAL WORKFLOW
+    // =========================================================================
+    function getStatusBadgeHTML(status) {
+      const map = {
+        'Draft': { text: 'ฉบับร่าง (Draft)', cls: 'bg-slate-100 text-slate-700 border-slate-300', icon: 'fa-file-pen' },
+        'Pending Division Head': { text: 'รอหัวหน้ากองอนุมัติ (ขั้นที่ 1)', cls: 'bg-amber-50 text-amber-800 border-amber-300', icon: 'fa-hourglass-half' },
+        'Pending Director': { text: 'รอผู้อำนวยการอนุมัติ (ขั้นที่ 2)', cls: 'bg-sky-50 text-sky-800 border-sky-300', icon: 'fa-user-tie' },
+        'Returned': { text: 'ถูกส่งกลับแก้ไข (Returned)', cls: 'bg-rose-50 text-rose-700 border-rose-300', icon: 'fa-rotate-left' },
+        'Approved': { text: 'อนุมัติเสร็จสมบูรณ์ (Approved)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-300', icon: 'fa-circle-check' }
+      };
+      const item = map[status] || map['Draft'];
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${item.cls}">
+        <i class="fa-solid ${item.icon}"></i>${item.text}
+      </span>`;
+    }
+
+    function renderReports() {
+      // Render Division Filter Tabs
+      const tabsContainer = document.getElementById('divisionFilterTabs');
+      tabsContainer.innerHTML = DIVISIONS.map(div => {
+        const count = div === 'ทั้งหมด'
+          ? appState.reports.length
+          : appState.reports.filter(r => r.division === div).length;
+        const active = selectedDivisionFilter === div;
+        return `
+          <button onclick="setDivisionFilter('${div}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border ${
+            active
+              ? 'bg-navy-800 text-white border-navy-800 shadow-sm'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${div}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-sky-500 text-white' : 'bg-slate-200 text-slate-700'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Filter reports
+      const search = (document.getElementById('reportSearchInput').value || '').toLowerCase();
+      const statusFilter = document.getElementById('reportStatusFilter').value;
+      const role = appState.currentRole;
+
+      const filtered = appState.reports.filter(r => {
+        const matchDiv = selectedDivisionFilter === 'ทั้งหมด' || r.division === selectedDivisionFilter;
+        const matchSearch = r.id.toLowerCase().includes(search) ||
+                            r.title.toLowerCase().includes(search) ||
+                            r.author.toLowerCase().includes(search) ||
+                            r.type.toLowerCase().includes(search);
+
+        let matchStatus = true;
+        if (statusFilter === 'MY_ACTION') {
+          if (role === 'officer') matchStatus = (r.status === 'Draft' || r.status === 'Returned');
+          else if (role === 'div_head') matchStatus = (r.status === 'Pending Division Head');
+          else if (role === 'director') matchStatus = (r.status === 'Pending Director');
+        } else if (statusFilter !== 'ALL') {
+          matchStatus = r.status === statusFilter;
+        }
+        return matchDiv && matchSearch && matchStatus;
+      });
+
+      const tbody = document.getElementById('reportsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-400">
+              <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+              <p class="text-sm font-medium">ไม่พบรายการรายงานที่ตรงกับเงื่อนไขการค้นหา</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(rep => {
+        const lastHistory = rep.history[rep.history.length - 1];
+        const hasReturnNote = rep.status === 'Returned' && lastHistory;
+
+        // Role-specific action buttons
+        let actionButtons = `
+          <button onclick="openReportDetail('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors" title="ดูรายละเอียดและประวัติ">
+            <i class="fa-solid fa-eye mr-1"></i>รายละเอียด
+          </button>
+        `;
+
+        if (role === 'officer' && (rep.status === 'Draft' || rep.status === 'Returned')) {
+          actionButtons += `
+            <button onclick="openReportModal('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไข
+            </button>
+            <button onclick="submitReportByOfficer('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <i class="fa-solid fa-paper-plane mr-1"></i>ส่งอนุมัติ
+            </button>
+          `;
+        } else if (role === 'div_head' && rep.status === 'Pending Division Head') {
+          actionButtons += `
+            <button onclick="approveReport('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <i class="fa-solid fa-check mr-1"></i>อนุมัติ (ส่งต่อ ผอ.)
+            </button>
+            <button onclick="openReturnModal('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-rotate-left mr-1"></i>ส่งกลับแก้ไข
+            </button>
+          `;
+        } else if (role === 'director' && rep.status === 'Pending Director') {
+          actionButtons += `
+            <button onclick="approveReport('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <i class="fa-solid fa-check-double mr-1"></i>อนุมัติขั้นสุดท้าย
+            </button>
+            <button onclick="openReturnModal('${rep.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-rotate-left mr-1"></i>ส่งกลับแก้ไข
+            </button>
+          `;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4 align-top">
+              <span class="font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">${rep.id}</span>
+              <div class="text-[11px] text-slate-500 mt-1 font-medium">${rep.type}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top max-w-md">
+              <div class="font-semibold text-slate-900 text-sm leading-snug">${rep.title}</div>
+              <div class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-building text-slate-400"></i>
+                <span>${rep.division}</span>
+              </div>
+              ${hasReturnNote ? `
+                <div class="mt-2 p-2 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                  <span class="font-bold"><i class="fa-solid fa-comment-dots mr-1"></i>หมายเหตุส่งกลับ:</span> ${lastHistory.comment}
+                </div>
+              ` : ''}
+            </td>
+            <td class="py-3.5 px-4 align-top text-xs">
+              <div class="font-medium text-slate-800">${rep.author}</div>
+              <div class="text-slate-400 mt-0.5">${rep.updatedAt}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              ${getStatusBadgeHTML(rep.status)}
+            </td>
+            <td class="py-3.5 px-4 align-top text-right">
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                ${actionButtons}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setDivisionFilter(div) {
+      selectedDivisionFilter = div;
+      renderReports();
+    }
+
+    // Create / Edit Report Modal
+    function openReportModal(reportId = null) {
+      const form = document.getElementById('reportForm');
+      form.reset();
+      document.getElementById('repId').value = '';
+      document.getElementById('repAuthor').value = `${ROLES[appState.currentRole].personName} (${ROLES[appState.currentRole].position})`;
+
+      if (reportId) {
+        const rep = appState.reports.find(r => r.id === reportId);
+        if (rep) {
+          document.getElementById('reportModalTitle').textContent = `แก้ไขรายงาน ${rep.id}`;
+          document.getElementById('repId').value = rep.id;
+          document.getElementById('repType').value = rep.type;
+          document.getElementById('repDivision').value = rep.division;
+          document.getElementById('repTitle').value = rep.title;
+          document.getElementById('repSummary').value = rep.summary;
+          document.getElementById('repEvidence').value = rep.evidence || '';
+          document.getElementById('repAuthor').value = rep.author;
+        }
+      } else {
+        document.getElementById('reportModalTitle').textContent = 'สร้างแบบฟอร์มรายงาน ISMS ใหม่';
+      }
+      openModal('reportFormModal');
+    }
+
+    function handleSaveReport(e) {
+      e.preventDefault();
+      const id = document.getElementById('repId').value;
+      const mode = document.getElementById('repSubmitMode').value; // 'Draft' or 'Submit'
+      const newStatus = mode === 'Submit' ? 'Pending Division Head' : 'Draft';
+      const nowStr = getCurrentTimestampTH();
+      const roleInfo = ROLES[appState.currentRole];
+
+      const payload = {
+        type: document.getElementById('repType').value,
+        division: document.getElementById('repDivision').value,
+        title: document.getElementById('repTitle').value,
+        summary: document.getElementById('repSummary').value,
+        evidence: document.getElementById('repEvidence').value || 'เอกสารประกอบในระบบ',
+        author: document.getElementById('repAuthor').value,
+        updatedAt: nowStr,
+        status: newStatus
+      };
+
+      if (id) {
+        const idx = appState.reports.findIndex(r => r.id === id);
+        if (idx !== -1) {
+          appState.reports[idx] = {
+            ...appState.reports[idx],
+            ...payload,
+            history: [
+              ...appState.reports[idx].history,
+              {
+                date: nowStr,
+                actor: `${roleInfo.personName} (${roleInfo.label})`,
+                action: mode === 'Submit' ? 'แก้ไขและส่งขออนุมัติใหม่' : 'บันทึกฉบับร่าง',
+                comment: mode === 'Submit' ? 'ดำเนินการปรับปรุงข้อมูลและส่งเข้าคิวหัวหน้ากอง' : 'บันทึกการแก้ไขฉบับร่าง'
+              }
+            ]
+          };
+        }
+      } else {
+        const nextNum = String(appState.reports.length + 1).padStart(3, '0');
+        const newRep = {
+          id: `RPT-2569-${nextNum}`,
+          ...payload,
+          history: [
+            {
+              date: nowStr,
+              actor: `${roleInfo.personName} (${roleInfo.label})`,
+              action: mode === 'Submit' ? 'สร้างและส่งขออนุมัติ' : 'สร้างฉบับร่าง',
+              comment: mode === 'Submit' ? 'ส่งเรื่องเข้าคิวพิจารณาอนุมัติขั้นที่ 1 (หัวหน้ากอง)' : 'บันทึกฉบับร่างในระบบ'
+            }
+          ]
+        };
+        appState.reports.unshift(newRep);
+      }
+
+      saveState();
+      closeModal('reportFormModal');
+      renderAll();
+      showToast(
+        mode === 'Submit'
+          ? 'ส่งแบบฟอร์มรายงานเข้าสู่คิวอนุมัติหัวหน้ากองเรียบร้อยแล้ว'
+          : 'บันทึกฉบับร่างรายงานเรียบร้อยแล้ว',
+        'success'
+      );
+    }
+
+    function submitReportByOfficer(reportId) {
+      const rep = appState.reports.find(r => r.id === reportId);
+      if (!rep) return;
+      const nowStr = getCurrentTimestampTH();
+      const roleInfo = ROLES[appState.currentRole];
+
+      rep.status = 'Pending Division Head';
+      rep.updatedAt = nowStr;
+      rep.history.push({
+        date: nowStr,
+        actor: `${roleInfo.personName} (${roleInfo.label})`,
+        action: 'ส่งขออนุมัติ',
+        comment: 'ส่งรายงานเข้าสู่การพิจารณาของหัวหน้ากอง'
+      });
+
+      saveState();
+      renderAll();
+      closeModal('reportDetailModal');
+      showToast(`ส่งรายงาน ${rep.id} ให้หัวหน้ากองพิจารณาแล้ว`, 'success');
+    }
+
+    function approveReport(reportId) {
+      const rep = appState.reports.find(r => r.id === reportId);
+      if (!rep) return;
+      const nowStr = getCurrentTimestampTH();
+      const role = appState.currentRole;
+      const roleInfo = ROLES[role];
+
+      if (role === 'div_head' && rep.status === 'Pending Division Head') {
+        rep.status = 'Pending Director';
+        rep.updatedAt = nowStr;
+        rep.history.push({
+          date: nowStr,
+          actor: `${roleInfo.personName} (หัวหน้ากอง)`,
+          action: 'อนุมัติขั้นที่ 1 (ส่งต่อ ผอ.)',
+          comment: 'ตรวจสอบความถูกต้องครบถ้วนแล้ว เห็นควรเสนอผู้อำนวยการพิจารณาอนุมัติขั้นสุดท้าย'
+        });
+        showToast(`อนุมัติขั้นที่ 1 สำเร็จ! ส่งต่อ ${rep.id} ไปยังคิวผู้อำนวยการแล้ว`, 'success');
+      } else if (role === 'director' && rep.status === 'Pending Director') {
+        rep.status = 'Approved';
+        rep.updatedAt = nowStr;
+        rep.history.push({
+          date: nowStr,
+          actor: `${roleInfo.personName} (ผู้อำนวยการ)`,
+          action: 'อนุมัติขั้นสุดท้าย (Approved)',
+          comment: 'อนุมัติรายงานและรับรองผลการดำเนินงานตามมาตรฐาน ISO/IEC 27001'
+        });
+        showToast(`อนุมัติขั้นสุดท้าย ${rep.id} เสร็จสมบูรณ์!`, 'success');
+      }
+
+      saveState();
+      renderAll();
+      closeModal('reportDetailModal');
+    }
+
+    function openReturnModal(reportId) {
+      document.getElementById('returnTargetReportId').value = reportId;
+      document.getElementById('returnCommentInput').value = '';
+      openModal('returnActionModal');
+    }
+
+    function confirmReturnAction(e) {
+      e.preventDefault();
+      const reportId = document.getElementById('returnTargetReportId').value;
+      const comment = document.getElementById('returnCommentInput').value.trim();
+      const rep = appState.reports.find(r => r.id === reportId);
+      if (!rep || !comment) return;
+
+      const nowStr = getCurrentTimestampTH();
+      const roleInfo = ROLES[appState.currentRole];
+
+      rep.status = 'Returned';
+      rep.updatedAt = nowStr;
+      rep.history.push({
+        date: nowStr,
+        actor: `${roleInfo.personName} (${roleInfo.label})`,
+        action: 'ส่งกลับแก้ไข (Returned)',
+        comment: comment
+      });
+
+      saveState();
+      closeModal('returnActionModal');
+      closeModal('reportDetailModal');
+      renderAll();
+      showToast(`ส่งกลับรายงาน ${rep.id} ให้เจ้าหน้าที่แก้ไขเรียบร้อยแล้ว`, 'warning');
+    }
+
+    function openReportDetail(reportId) {
+      const rep = appState.reports.find(r => r.id === reportId);
+      if (!rep) return;
+
+      document.getElementById('detCode').textContent = rep.id;
+
+      // Approval Stepper Indicator
+      const step1Done = ['Pending Division Head', 'Pending Director', 'Approved'].includes(rep.status);
+      const step2Done = ['Pending Director', 'Approved'].includes(rep.status);
+      const step3Done = rep.status === 'Approved';
+
+      const body = document.getElementById('reportDetailBody');
+      body.innerHTML = `
+        <!-- 3-Step Visual Progress -->
+        <div class="grid grid-cols-3 gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs">
+          <div class="p-2 rounded-lg ${step1Done ? 'bg-sky-100 text-sky-900 font-bold' : 'bg-white text-slate-400'}">
+            <div class="mb-1"><i class="fa-solid fa-1"></i> เจ้าหน้าที่จัดทำ</div>
+            <div class="text-[10px]">${step1Done ? 'ส่งเรื่องแล้ว' : 'รอดำเนินการ/แก้ไข'}</div>
+          </div>
+          <div class="p-2 rounded-lg ${step2Done ? 'bg-amber-100 text-amber-900 font-bold' : rep.status === 'Pending Division Head' ? 'bg-amber-50 border border-amber-300 text-amber-800 font-semibold' : 'bg-white text-slate-400'}">
+            <div class="mb-1"><i class="fa-solid fa-2"></i> หัวหน้ากองกลั่นกรอง</div>
+            <div class="text-[10px]">${step2Done ? 'ผ่านขั้นที่ 1' : rep.status === 'Pending Division Head' ? 'กำลังรอพิจารณา' : 'รอดำเนินการ'}</div>
+          </div>
+          <div class="p-2 rounded-lg ${step3Done ? 'bg-emerald-100 text-emerald-900 font-bold' : rep.status === 'Pending Director' ? 'bg-sky-50 border border-sky-300 text-sky-800 font-semibold' : 'bg-white text-slate-400'}">
+            <div class="mb-1"><i class="fa-solid fa-3"></i> ผู้อำนวยการอนุมัติ</div>
+            <div class="text-[10px]">${step3Done ? 'อนุมัติสมบูรณ์' : rep.status === 'Pending Director' ? 'กำลังรอพิจารณา' : 'รอดำเนินการ'}</div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">${rep.type}</span>
+            ${getStatusBadgeHTML(rep.status)}
+          </div>
+          <h4 class="text-lg font-bold text-slate-900">${rep.title}</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+            <div><span class="text-slate-500">กองสังกัด:</span> <span class="font-semibold text-slate-800">${rep.division}</span></div>
+            <div><span class="text-slate-500">ผู้จัดทำ:</span> <span class="font-semibold text-slate-800">${rep.author}</span></div>
+            <div class="sm:col-span-2"><span class="text-slate-500">หลักฐานอ้างอิง:</span> <span class="font-semibold text-sky-700"><i class="fa-solid fa-paperclip mr-1"></i>${rep.evidence}</span></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1">รายละเอียดผลการดำเนินงาน:</div>
+            <div class="p-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-line">${rep.summary}</div>
+          </div>
+        </div>
+
+        <!-- Audit Trail Timeline -->
+        <div>
+          <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left text-sky-600"></i>
+            <span>ประวัติการดำเนินการและลำดับการอนุมัติ (Approval Audit Trail)</span>
+          </h5>
+          <div class="space-y-3 border-l-2 border-slate-200 ml-2 pl-4">
+            ${rep.history.map(h => `
+              <div class="relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-600 absolute -left-[21px] top-1.5 ring-4 ring-white"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-900">${h.action}</span>
+                  <span class="text-[11px] text-slate-400">${h.date}</span>
+                </div>
+                <div class="text-xs text-slate-600 font-medium">${h.actor}</div>
+                <div class="mt-1 text-xs p-2.5 rounded-lg ${h.action.includes('ส่งกลับ') ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-slate-50 text-slate-600 border border-slate-100'}">
+                  "${h.comment}"
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // Footer Actions based on Current Role
+      const role = appState.currentRole;
+      const footer = document.getElementById('reportDetailFooter');
+      let footerActions = `<button onclick="closeModal('reportDetailModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-white">ปิดหน้าต่าง</button>`;
+
+      if (role === 'officer' && (rep.status === 'Draft' || rep.status === 'Returned')) {
+        footerActions += `
+          <div class="flex gap-2">
+            <button onclick="closeModal('reportDetailModal'); openReportModal('${rep.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold">แก้ไขรายงาน</button>
+            <button onclick="submitReportByOfficer('${rep.id}')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">ส่งขออนุมัติหัวหน้ากอง</button>
+          </div>
+        `;
+      } else if (role === 'div_head' && rep.status === 'Pending Division Head') {
+        footerActions += `
+          <div class="flex gap-2">
+            <button onclick="openReturnModal('${rep.id}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i>ส่งกลับแก้ไข</button>
+            <button onclick="approveReport('${rep.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i class="fa-solid fa-check mr-1"></i>อนุมัติ (ส่งต่อ ผอ.)</button>
+          </div>
+        `;
+      } else if (role === 'director' && rep.status === 'Pending Director') {
+        footerActions += `
+          <div class="flex gap-2">
+            <button onclick="openReturnModal('${rep.id}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i>ส่งกลับแก้ไข</button>
+            <button onclick="approveReport('${rep.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i class="fa-solid fa-check-double mr-1"></i>อนุมัติขั้นสุดท้าย (Approved)</button>
+          </div>
+        `;
+      }
+
+      footer.innerHTML = footerActions;
+      openModal('reportDetailModal');
+    }
+
+    // =========================================================================
+    // 7. PAGE 3: RISK MANAGEMENT & 5x5 MATRIX
+    // =========================================================================
+    function getRiskLevelInfo(score) {
+      if (score >= 16) return { label: 'วิกฤต (Critical)', badge: 'bg-rose-100 text-rose-800 border-rose-300', cell: 'bg-rose-600 hover:bg-rose-700 text-white' };
+      if (score >= 10) return { label: 'สูง (High)', badge: 'bg-orange-100 text-orange-800 border-orange-300', cell: 'bg-orange-500 hover:bg-orange-600 text-white' };
+      if (score >= 5) return { label: 'ปานกลาง (Medium)', badge: 'bg-amber-100 text-amber-800 border-amber-300', cell: 'bg-amber-400 hover:bg-amber-500 text-slate-950' };
+      return { label: 'ต่ำ (Low)', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300', cell: 'bg-emerald-500 hover:bg-emerald-600 text-white' };
+    }
+
+    function renderRisks() {
+      // 1. Render 5x5 Matrix (Likelihood 5 down to 1, Impact 1 to 5)
+      const matrixGrid = document.getElementById('riskMatrixGrid');
+      let cellsHTML = '';
+      for (let l = 5; l >= 1; l--) {
+        for (let i = 1; i <= 5; i++) {
+          const score = l * i;
+          const info = getRiskLevelInfo(score);
+          const count = appState.risks.filter(r => r.likelihood === l && r.impact === i).length;
+          const isSelected = matrixFilter && matrixFilter.l === l && matrixFilter.i === i;
+
+          cellsHTML += `
+            <button onclick="toggleMatrixCell(${l}, ${i})"
+              class="h-12 rounded-lg flex flex-col items-center justify-center transition-all shadow-sm ${info.cell} ${isSelected ? 'ring-4 ring-navy-900 scale-105 z-10' : 'opacity-95'}"
+              title="Likelihood ${l} × Impact ${i} = คะแนน ${score}">
+              <span class="text-[10px] opacity-80 leading-none">${score}</span>
+              <span class="text-sm font-extrabold leading-tight mt-0.5">${count > 0 ? count : '-'}</span>
+            </button>
+          `;
+        }
+      }
+      matrixGrid.innerHTML = cellsHTML;
+
+      // 2. Render Level Counters
+      const counts = {
+        crit: appState.risks.filter(r => r.likelihood * r.impact >= 16).length,
+        high: appState.risks.filter(r => { const s = r.likelihood * r.impact; return s >= 10 && s <= 15; }).length,
+        med: appState.risks.filter(r => { const s = r.likelihood * r.impact; return s >= 5 && s <= 9; }).length,
+        low: appState.risks.filter(r => r.likelihood * r.impact <= 4).length
+      };
+      document.getElementById('riskLevelCounters').innerHTML = `
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+          <div class="text-xs font-semibold text-rose-700">วิกฤต (Critical)</div>
+          <div class="text-2xl font-bold text-rose-800 mt-1">${counts.crit}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+          <div class="text-xs font-semibold text-orange-700">สูง (High)</div>
+          <div class="text-2xl font-bold text-orange-800 mt-1">${counts.high}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="text-xs font-semibold text-amber-700">ปานกลาง (Medium)</div>
+          <div class="text-2xl font-bold text-amber-800 mt-1">${counts.med}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-xs font-semibold text-emerald-700">ต่ำ (Low)</div>
+          <div class="text-2xl font-bold text-emerald-800 mt-1">${counts.low}</div>
+        </div>
+      `;
+
+      // 3. Filter and Render Table
+      const divFilter = document.getElementById('riskDivisionFilter').value;
+      const clearBtn = document.getElementById('clearMatrixFilterBtn');
+      const filterTag = document.getElementById('activeMatrixFilterTag');
+
+      if (matrixFilter) {
+        clearBtn.classList.remove('hidden');
+        filterTag.classList.remove('hidden');
+        filterTag.textContent = `กรองตามช่อง L=${matrixFilter.l} × I=${matrixFilter.i} (คะแนน ${matrixFilter.l * matrixFilter.i})`;
+      } else {
+        clearBtn.classList.add('hidden');
+        filterTag.classList.add('hidden');
+      }
+
+      const filtered = appState.risks.filter(r => {
+        const matchDiv = divFilter === 'ALL' || r.division === divFilter;
+        const matchMat = !matrixFilter || (r.likelihood === matrixFilter.l && r.impact === matrixFilter.i);
+        return matchDiv && matchMat;
+      });
+
+      const tbody = document.getElementById('risksTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">ไม่พบรายการความเสี่ยงในเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const score = r.likelihood * r.impact;
+        const info = getRiskLevelInfo(score);
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-700">${r.id}</td>
+            <td class="py-3.5 px-4 max-w-xs">
+              <div class="font-semibold text-slate-900 text-sm">${r.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${r.control}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <div class="font-medium text-slate-800">${r.asset}</div>
+              <div class="text-slate-500 mt-0.5">${r.division}</div>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="font-mono text-xs font-bold bg-slate-100 px-2 py-1 rounded">${r.likelihood} × ${r.impact} = ${score}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${info.badge}">${info.label}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <div class="font-semibold text-slate-800">${r.treatment}</div>
+              <div class="text-slate-500 mt-0.5">${r.status}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button onclick="sendRiskToApproval('${r.id}')" title="ส่งแผนจัดการความเสี่ยงเข้าคิวอนุมัติ" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold">
+                  <i class="fa-solid fa-paper-plane mr-1"></i>ส่งอนุมัติแผน
+                </button>
+                <button onclick="openRiskModal('${r.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="แก้ไข">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleMatrixCell(l, i) {
+      if (matrixFilter && matrixFilter.l === l && matrixFilter.i === i) {
+        matrixFilter = null;
+      } else {
+        matrixFilter = { l, i };
+      }
+      renderRisks();
+    }
+
+    function clearMatrixFilter() {
+      matrixFilter = null;
+      renderRisks();
+    }
+
+    function updateRiskPreviewScore() {
+      const l = parseInt(document.getElementById('riskLikelihood').value, 10);
+      const i = parseInt(document.getElementById('riskImpact').value, 10);
+      const score = l * i;
+      const info = getRiskLevelInfo(score);
+      const badge = document.getElementById('riskScorePreviewBadge');
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold border ${info.badge}`;
+      badge.textContent = `${score} - ${info.label}`;
+    }
+
+    function openRiskModal(riskId = null) {
+      document.getElementById('riskId').value = '';
+      document.getElementById('riskTitle').value = '';
+      document.getElementById('riskAsset').value = '';
+      document.getElementById('riskLikelihood').value = '3';
+      document.getElementById('riskImpact').value = '3';
+      document.getElementById('riskControl').value = '';
+
+      if (riskId) {
+        const r = appState.risks.find(item => item.id === riskId);
+        if (r) {
+          document.getElementById('riskModalTitle').textContent = `แก้ไขความเสี่ยง ${r.id}`;
+          document.getElementById('riskId').value = r.id;
+          document.getElementById('riskTitle').value = r.title;
+          document.getElementById('riskAsset').value = r.asset;
+          document.getElementById('riskDivision').value = r.division;
+          document.getElementById('riskLikelihood').value = String(r.likelihood);
+          document.getElementById('riskImpact').value = String(r.impact);
+          document.getElementById('riskTreatment').value = r.treatment;
+          document.getElementById('riskStatus').value = r.status;
+          document.getElementById('riskControl').value = r.control;
+        }
+      } else {
+        document.getElementById('riskModalTitle').textContent = 'เพิ่มรายการความเสี่ยงใหม่';
+      }
+      updateRiskPreviewScore();
+      openModal('riskModal');
+    }
+
+    function handleSaveRisk(e) {
+      e.preventDefault();
+      const id = document.getElementById('riskId').value;
+      const payload = {
+        title: document.getElementById('riskTitle').value,
+        asset: document.getElementById('riskAsset').value,
+        division: document.getElementById('riskDivision').value,
+        likelihood: parseInt(document.getElementById('riskLikelihood').value, 10),
+        impact: parseInt(document.getElementById('riskImpact').value, 10),
+        treatment: document.getElementById('riskTreatment').value,
+        status: document.getElementById('riskStatus').value,
+        control: document.getElementById('riskControl').value || 'ตามมาตรการมาตรฐาน Annex A'
+      };
+
+      if (id) {
+        const idx = appState.risks.findIndex(r => r.id === id);
+        if (idx !== -1) appState.risks[idx] = { ...appState.risks[idx], ...payload };
+      } else {
+        const nextNum = String(appState.risks.length + 1).padStart(3, '0');
+        appState.risks.unshift({ id: `RSK-${nextNum}`, ...payload });
+      }
+
+      saveState();
+      closeModal('riskModal');
+      renderAll();
+      showToast('บันทึกข้อมูลความเสี่ยงเรียบร้อยแล้ว', 'success');
+    }
+
+    function sendRiskToApproval(riskId) {
+      const risk = appState.risks.find(r => r.id === riskId);
+      if (!risk) return;
+      const nowStr = getCurrentTimestampTH();
+      const roleInfo = ROLES[appState.currentRole];
+      const nextNum = String(appState.reports.length + 1).padStart(3, '0');
+
+      const newReport = {
+        id: `RPT-2569-${nextNum}`,
+        type: 'แผนจัดการความเสี่ยง (Risk Treatment Plan)',
+        division: risk.division,
+        title: `ขออนุมัติแผนจัดการความเสี่ยง ${risk.id}: ${risk.title}`,
+        summary: `ทรัพย์สินที่เกี่ยวข้อง: ${risk.asset}\nคะแนนความเสี่ยง: ${risk.likelihood * risk.impact} (L=${risk.likelihood}, I=${risk.impact})\nแนวทางจัดการ: ${risk.treatment}\nมาตรการควบคุม: ${risk.control}`,
+        evidence: `Risk-Register-${risk.id}`,
+        author: roleInfo.personName,
+        updatedAt: nowStr,
+        status: 'Pending Division Head',
+        history: [
+          {
+            date: nowStr,
+            actor: `${roleInfo.personName} (${roleInfo.label})`,
+            action: 'ส่งแผนจัดการความเสี่ยงขออนุมัติ',
+            comment: `ส่งแผนจัดการความเสี่ยงรหัส ${risk.id} เข้าสู่ลำดับการอนุมัติ`
+          }
+        ]
+      };
+
+      risk.status = 'รอการอนุมัติแผน';
+      appState.reports.unshift(newReport);
+      saveState();
+      renderAll();
+      showToast(`สร้างรายงาน ${newReport.id} และส่งเข้าคิวหัวหน้ากองเรียบร้อยแล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // 8. PAGE 4: ASSET REGISTER (Annex A.5.9)
+    // =========================================================================
+    function renderAssets() {
+      const search = (document.getElementById('assetSearchInput').value || '').toLowerCase();
+      const catFilter = document.getElementById('assetCategoryFilter').value;
+      const divFilter = document.getElementById('assetDivisionFilter').value;
+
+      const filtered = appState.assets.filter(a => {
+        const matchSearch = a.id.toLowerCase().includes(search) || a.name.toLowerCase().includes(search) || (a.location || '').toLowerCase().includes(search);
+        const matchCat = catFilter === 'ALL' || a.category === catFilter;
+        const matchDiv = divFilter === 'ALL' || a.division === divFilter;
+        return matchSearch && matchCat && matchDiv;
+      });
+
+      const tbody = document.getElementById('assetsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">ไม่พบข้อมูลทรัพย์สินสารสนเทศ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        const totalCIA = a.c + a.i + a.a;
+        let critBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Standard</span>';
+        if (totalCIA >= 8) critBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Critical (สูงมาก)</span>';
+        else if (totalCIA >= 6) critBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">High (สูง)</span>';
+
+        const catIcons = {
+          'Hardware': 'fa-server text-sky-600',
+          'Software': 'fa-window-maximize text-indigo-600',
+          'Data/Information': 'fa-database text-teal-600',
+          'People': 'fa-users text-amber-600',
+          'Facilities': 'fa-building text-slate-600'
+        };
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-700">${a.id}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-900 text-sm">${a.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>${a.location || '-'}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-medium text-slate-700">
+              <i class="fa-solid ${catIcons[a.category] || 'fa-cube'} mr-1.5"></i>${a.category}
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${a.division}</td>
+            <td class="py-3.5 px-4 text-center">
+              <div class="inline-flex items-center gap-1 font-mono text-xs font-bold">
+                <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800" title="Confidentiality">C:${a.c}</span>
+                <span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800" title="Integrity">I:${a.i}</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800" title="Availability">A:${a.a}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">${critBadge}</td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button onclick="openAssetModal('${a.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="แก้ไข"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button onclick="deleteAsset('${a.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="ลบ"><i class="fa-solid fa-trash text-xs"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAssetModal(assetId = null) {
+      document.getElementById('assetId').value = '';
+      document.getElementById('assetName').value = '';
+      document.getElementById('assetLocation').value = '';
+      document.getElementById('assetC').value = '3';
+      document.getElementById('assetI').value = '3';
+      document.getElementById('assetA').value = '2';
+
+      if (assetId) {
+        const a = appState.assets.find(item => item.id === assetId);
+        if (a) {
+          document.getElementById('assetModalTitle').textContent = `แก้ไขทรัพย์สิน ${a.id}`;
+          document.getElementById('assetId').value = a.id;
+          document.getElementById('assetName').value = a.name;
+          document.getElementById('assetCategory').value = a.category;
+          document.getElementById('assetDivision').value = a.division;
+          document.getElementById('assetC').value = String(a.c);
+          document.getElementById('assetI').value = String(a.i);
+          document.getElementById('assetA').value = String(a.a);
+          document.getElementById('assetLocation').value = a.location || '';
+        }
+      } else {
+        document.getElementById('assetModalTitle').textContent = 'เพิ่มทรัพย์สินสารสนเทศใหม่';
+      }
+      openModal('assetModal');
+    }
+
+    function handleSaveAsset(e) {
+      e.preventDefault();
+      const id = document.getElementById('assetId').value;
+      const payload = {
+        name: document.getElementById('assetName').value,
+        category: document.getElementById('assetCategory').value,
+        division: document.getElementById('assetDivision').value,
+        c: parseInt(document.getElementById('assetC').value, 10),
+        i: parseInt(document.getElementById('assetI').value, 10),
+        a: parseInt(document.getElementById('assetA').value, 10),
+        location: document.getElementById('assetLocation').value
+      };
+
+      if (id) {
+        const idx = appState.assets.findIndex(a => a.id === id);
+        if (idx !== -1) appState.assets[idx] = { ...appState.assets[idx], ...payload };
+      } else {
+        const nextNum = String(appState.assets.length + 1).padStart(3, '0');
+        appState.assets.unshift({ id: `AST-${nextNum}`, ...payload });
+      }
+
+      saveState();
+      closeModal('assetModal');
+      renderAll();
+      showToast('บันทึกข้อมูลทรัพย์สินสารสนเทศเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteAsset(assetId) {
+      appState.assets = appState.assets.filter(a => a.id !== assetId);
+      saveState();
+      renderAll();
+      showToast(`ลบรายการทรัพย์สิน ${assetId} ออกจากทะเบียนแล้ว`, 'info');
+    }
+
+    // =========================================================================
+    // 9. PAGE 5: DOCUMENT CONTROL, DIRECTIVES & FILE REPOSITORY
+    // =========================================================================
+    function renderDocuments() {
+      const categories = [
+        'ทั้งหมด',
+        'ข้อสั่งการผู้บริหาร (Directive)',
+        'นโยบาย (Policy)',
+        'ระเบียบปฏิบัติ (Procedure)',
+        'วิธีปฏิบัติงาน (Work Instruction)',
+        'แบบฟอร์ม (Form)'
+      ];
+
+      document.getElementById('docCategoryPills').innerHTML = categories.map(cat => {
+        const active = selectedDocCategory === cat;
+        const count = cat === 'ทั้งหมด'
+          ? appState.documents.length
+          : appState.documents.filter(d => d.category === cat).length;
+
+        return `
+          <button onclick="setDocCategory('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border ${
+            active
+              ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${cat}</span>
+            <span class="px-1.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const filtered = appState.documents.filter(d => selectedDocCategory === 'ทั้งหมด' || d.category === selectedDocCategory);
+
+      document.getElementById('documentsGrid').innerHTML = filtered.map(doc => {
+        const isDirective = doc.category.includes('Directive');
+        const hasBinary = Boolean(doc.dataUrl);
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border ${isDirective ? 'border-amber-300/80 ring-1 ring-amber-100' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isDirective ? 'bg-amber-100 text-amber-900' : 'bg-sky-50 text-sky-800'}">
+                  ${doc.category}
+                </span>
+                <span class="font-mono text-xs font-semibold text-slate-500">${doc.code}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-base leading-snug mb-2">${doc.title}</h4>
+              <p class="text-xs text-slate-500 line-clamp-3 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                ${doc.content}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-3">
+                <span class="truncate max-w-[65%]"><i class="fa-solid fa-user-check mr-1 text-slate-400"></i>${doc.author}</span>
+                <span>${doc.date}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openDocViewer('${doc.id}')" class="flex-1 py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-eye"></i>
+                  <span>เปิดอ่านเอกสาร</span>
+                </button>
+                <button onclick="downloadDocument('${doc.id}')" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors" title="ดาวน์โหลดไฟล์ลงเครื่อง">
+                  <i class="fa-solid fa-download"></i>
+                  <span>${hasBinary ? 'ไฟล์แนบ' : 'โหลด'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setDocCategory(cat) {
+      selectedDocCategory = cat;
+      renderDocuments();
+    }
+
+    function openDocModal() {
+      document.getElementById('docCode').value = '';
+      document.getElementById('docTitle').value = '';
+      document.getElementById('docFileInput').value = '';
+      document.getElementById('docContent').value = '';
+      if (appState.currentRole === 'director') {
+        document.getElementById('docCategory').value = 'ข้อสั่งการผู้บริหาร (Directive)';
+      }
+      openModal('docUploadModal');
+    }
+
+    function handleSaveDocument(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('docFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      const roleInfo = ROLES[appState.currentRole];
+
+      const finalizeDocSave = (dataUrl = null, fileName = null, mimeType = 'text/plain') => {
+        const nextNum = String(appState.documents.length + 1).padStart(3, '0');
+        const code = document.getElementById('docCode').value;
+        const newDoc = {
+          id: `DOC-${nextNum}`,
+          code: code,
+          category: document.getElementById('docCategory').value,
+          title: document.getElementById('docTitle').value,
+          author: `${roleInfo.personName} (${roleInfo.label})`,
+          date: getCurrentTimestampTH().split(' ').slice(0, 3).join(' '),
+          fileName: fileName || `${code.replace(/[^a-zA-Z0-9-_]/g, '_')}.txt`,
+          mimeType: mimeType,
+          dataUrl: dataUrl,
+          content: document.getElementById('docContent').value
+        };
+
+        appState.documents.unshift(newDoc);
+        saveState();
+        closeModal('docUploadModal');
+        renderDocuments();
+        showToast('บันทึกเอกสารเข้าคลังระบบ ISMS เรียบร้อยแล้ว', 'success');
+      };
+
+      if (file) {
+        if (file.size > 1.8 * 1024 * 1024) {
+          showToast('ขนาดไฟล์ใหญ่เกิน 1.8 MB สำหรับการเก็บใน LocalStorage', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          finalizeDocSave(evt.target.result, file.name, file.type || 'application/octet-stream');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        finalizeDocSave();
+      }
+    }
+
+    function openDocViewer(docId) {
+      const doc = appState.documents.find(d => d.id === docId);
+      if (!doc) return;
+
+      document.getElementById('viewerDocTitle').textContent = `${doc.code} — ${doc.title}`;
+      const dlBtn = document.getElementById('viewerDownloadBtn');
+      dlBtn.onclick = () => downloadDocument(doc.id);
+
+      const contentBox = document.getElementById('docViewerContent');
+      let mediaPreview = '';
+
+      if (doc.dataUrl) {
+        if (doc.mimeType && doc.mimeType.startsWith('image/')) {
+          mediaPreview = `
+            <div class="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">
+              <img src="${doc.dataUrl}" alt="${doc.fileName}" class="max-h-96 mx-auto rounded-lg shadow">
+              <p class="text-xs text-slate-500 mt-2">ไฟล์แนบ: ${doc.fileName}</p>
+            </div>
+          `;
+        } else if (doc.mimeType === 'application/pdf') {
+          mediaPreview = `
+            <div class="mb-4">
+              <iframe src="${doc.dataUrl}" class="w-full h-96 rounded-xl border border-slate-300"></iframe>
+            </div>
+          `;
+        } else {
+          mediaPreview = `
+            <div class="mb-4 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800 flex items-center justify-between">
+              <span><i class="fa-solid fa-paperclip mr-1.5"></i>ไฟล์แนบต้นฉบับ: <strong>${doc.fileName}</strong></span>
+              <button onclick="downloadDocument('${doc.id}')" class="underline font-bold">คลิกเพื่อดาวน์โหลดไฟล์</button>
+            </div>
+          `;
+        }
+      }
+
+      contentBox.innerHTML = `
+        <div class="doc-paper rounded-xl p-6 sm:p-8 border border-slate-200 max-w-2xl mx-auto">
+          <div class="border-b-2 border-navy-900 pb-4 mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-sky-700 uppercase tracking-wider">${doc.category}</div>
+              <h2 class="text-lg font-bold text-slate-900 mt-1">${doc.title}</h2>
+            </div>
+            <div class="text-right text-xs">
+              <div class="font-mono font-bold bg-slate-100 px-2.5 py-1 rounded text-slate-800">${doc.code}</div>
+              <div class="text-slate-500 mt-1">วันที่ประกาศ: ${doc.date}</div>
+            </div>
+          </div>
+
+          ${mediaPreview}
+
+          <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-line font-normal">${doc.content}</div>
+
+          <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <span>ผู้ออกเอกสาร/ผู้รับผิดชอบ: <strong class="text-slate-800">${doc.author}</strong></span>
+            <span>ควบคุมตามมาตรฐาน ISO/IEC 27001</span>
+          </div>
+        </div>
+      `;
+
+      openModal('docViewerModal');
+    }
+
+    function downloadDocument(docId) {
+      const doc = appState.documents.find(d => d.id === docId);
+      if (!doc) return;
+
+      const link = document.createElement('a');
+      if (doc.dataUrl) {
+        link.href = doc.dataUrl;
+        link.download = doc.fileName || `${doc.code}.bin`;
+      } else {
+        const fullText = `====================================================\n${doc.category}\nรหัสเอกสาร: ${doc.code}\nเรื่อง: ${doc.title}\nวันที่: ${doc.date}\nผู้รับผิดชอบ: ${doc.author}\n====================================================\n\n${doc.content}`;
+        const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+        link.href = URL.createObjectURL(blob);
+        link.download = doc.fileName || `${doc.code}.txt`;
+      }
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`กำลังดาวน์โหลดไฟล์ "${link.download}"`, 'success');
+    }
+
+    // =========================================================================
+    // 10. MODAL HELPERS, RESET DEMO & TOAST NOTIFICATIONS
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openResetModal() {
+      openModal('resetConfirmModal');
+    }
+
+    function executeResetDemoData() {
+      appState = getDefaultData();
+      saveState();
+      selectedDivisionFilter = 'ทั้งหมด';
+      selectedDocCategory = 'ทั้งหมด';
+      matrixFilter = null;
+      closeModal('resetConfirmModal');
+      updateRoleUI();
+      renderAll();
+      showToast('คืนค่าข้อมูลตัวอย่างเริ่มต้นทั้งหมดเรียบร้อยแล้ว', 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-navy-900 text-white border-sky-700'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        error: 'fa-circle-xmark text-rose-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span class="flex-1 leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function renderAll() {
+      updateBadges();
+      renderDashboard();
+      renderReports();
+      renderRisks();
+      renderAssets();
+      renderDocuments();
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateRoleUI();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
